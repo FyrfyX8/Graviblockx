@@ -6,13 +6,15 @@
 
 import * as Blockly from 'blockly/core';
 
-function isInsideSequenceIfTrue(block) {
+function isInsideSequence(block) {
     let current = block;
 
     while (current) {
-        if (current.type === "sequence_if_true") {
-            return true;
-        }
+        if (current.previousConnection) {
+            const previousCheck = current.previousConnection.getCheck();
+            if (previousCheck?.includes("GTsequence")) {
+                return true;
+        }}
 
         const parentConnection =
             current.outputConnection?.targetConnection;
@@ -38,7 +40,7 @@ export const ejectInvalidSignalBlock = (workspace, event) => {
     );
 
     for (const block of signalBlocks) {
-        if (!isInsideSequenceIfTrue(block)) {
+        if (!isInsideSequence(block)) {
             const parentConnection = block.outputConnection?.targetConnection;
 
             if (parentConnection) {
@@ -80,31 +82,13 @@ export class SequenceConnectionChecker extends Blockly.ConnectionChecker {
             const otherConnection =
                 signalBlock === blockA ? b : a;
 
-            // Verbindung zum Signalblock muss zunächst typkompatibel sein.
+            // check if it could even connect.
             if (!super.doTypeChecks(a, b)) {
                 return false;
             }
 
-            // Prüfen, ob die Verbindungskette irgendwann
-            // bei sequence_if_true.CONDITION endet.
-            let currentBlock = otherConnection.getSourceBlock();
-
-            while (currentBlock) {
-                if (currentBlock.type === "sequence_if_true") {
-                    return true;
-                }
-
-                const parentConnection =
-                    currentBlock.outputConnection?.targetConnection;
-
-                if (!parentConnection) {
-                    return false;
-                }
-
-                currentBlock = parentConnection.getSourceBlock();
-            }
-
-            return false;
+            // check if connection is somewhere inside a sequence block
+            return isInsideSequence(otherConnection.getSourceBlock());
         }
 
         return super.doTypeChecks(a, b);

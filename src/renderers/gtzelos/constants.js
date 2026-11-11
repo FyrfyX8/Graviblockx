@@ -39,13 +39,25 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
         },
         4: {
             // Outer shape: askew.
-            0: 7 * this.GRID_UNIT, // Field in askew.
-            1: 3 * this.GRID_UNIT, // Hexagon in askew.
+            0: 6 * this.GRID_UNIT, // Field in askew.
+            1: 6 * this.GRID_UNIT, // Hexagon in askew.
             2: 6 * this.GRID_UNIT, // Round in askew.
-            3: 2 * this.GRID_UNIT, // Square in askew.
+            3: 6 * this.GRID_UNIT, // Square in askew.
             4: 3 * this.GRID_UNIT, // Askew in askew.
         },
     };
+
+    /**
+     * Map input shapes and the factor by which the padding gets increased, when the
+     * block is too big, specifically used for Round and Square
+     */
+    SHAPE_EXTRA_PADDING_FACTOR = {
+        0: 1, // Field
+        1: 1, // Hexagon
+        2: 1.6, // Round
+        3: 1.8, // Square
+        4: 1, // Askew
+    }
 
     ASKEW = null;
 
@@ -138,8 +150,6 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
 
         const pathLeft = makeMainPath(1);
         const pathRight = makeMainPath(-1);
-
-        console.log(pathLeft.toString());
 
         return {
             type: this.SHAPES.NOTCH,

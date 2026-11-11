@@ -23,6 +23,16 @@ code {
   position: relative;
 }
 
+#reteDiv {
+  flex: 1 1 0;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background-color: gray;
+  position: relative;
+  display: none;
+}
+
 #outputPane {
   display: flex;
   flex-direction: column;

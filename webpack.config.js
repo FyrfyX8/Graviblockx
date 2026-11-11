@@ -10,6 +10,14 @@ const config = {
     path: path.resolve(__dirname, 'dist'),
     clean: true,
   },
+  resolve: {
+    alias: {
+      'blockly-types': path.resolve(
+          __dirname,
+          'node_modules/blockly/core/renderers/measurables/types.js'
+      )
+    }
+  },
   // Enable webpack-dev-server to get hot refresh of the app.
   devServer: {
     static: './build',

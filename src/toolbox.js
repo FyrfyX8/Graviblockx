@@ -206,6 +206,10 @@ export const toolboxCategories= {
           kind: 'block',
           type: 'signal_number_stone',
         },
+        {
+          kind: 'block',
+          type: 'signal_test',
+        },
       ],
     },
     {
