@@ -1,9 +1,20 @@
 import * as Blockly from 'blockly';
 import {ConnectionType} from "blockly";
+import {FlowSocketMeasurable} from "./measurables/flow_socket";
+import {FlowSocket} from "../../input/flow_socket";
 
 export class ConstantProvider extends Blockly.zelos.ConstantProvider {
 
-    SHAPES = {HEXAGONAL: 1, ROUND: 2, SQUARE: 3, ASKEW: 4, PUZZLE: 5, NOTCH: 6}
+    SHAPES = {
+        HEXAGONAL: 1,
+        ROUND: 2,
+        SQUARE: 3,
+        ASKEW: 4,
+        PUZZLE: 5,
+        NOTCH: 6,
+        ARROW: 7,
+        SEMICIRCLE: 8,
+    }
 
     /**
      * Map of output/input shapes and the amount they should cause a block to be
@@ -49,7 +60,7 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
 
     /**
      * Map input shapes and the factor by which the padding gets increased, when the
-     * block is too big, specifically used for Round and Square
+     * block is too big, specifically used for Round and Square in askew
      */
     SHAPE_EXTRA_PADDING_FACTOR = {
         0: 1, // Field
@@ -59,13 +70,12 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
         4: 1, // Askew
     }
 
-    ASKEW = null;
-
     init() {
         super.init();
 
         this.ASKEW = this.makeAskew()
         this.ARROW = this.makeArrow();
+        this.SEMICIRCLE = this.makeSemicircle()
     }
 
     makeAskew() {
@@ -160,8 +170,40 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
         };
     }
 
+    makeSemicircle() {
+        const height = 60
+        const radius = height / 2;
+
+        function makeMainPath(up) {
+            const forward = up ? -1 : 1;
+            const flag = up ? '0 0,0' : '0 0,1';
+
+            return Blockly.utils.svgPaths.arc(
+                'a',
+                flag,
+                radius,
+                Blockly.utils.svgPaths.point(0, height * forward)
+            )
+        }
+
+        const pathDown = makeMainPath(false);
+        const pathUp = makeMainPath(true);
+
+        return {
+            type: this.SHAPES.SEMICIRCLE,
+            width: radius,
+            height,
+            pathDown,
+            pathUp,
+        }
+    }
+
     shapeFor(connection) {
         const checks = connection.getCheck();
+        const parentInput = connection.getParentInput();
+        if (parentInput instanceof FlowSocket) {
+            return this.SEMICIRCLE
+        }
         switch (connection.type) {
             case ConnectionType.INPUT_VALUE:
             case ConnectionType.OUTPUT_VALUE:

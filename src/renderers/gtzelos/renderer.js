@@ -1,6 +1,7 @@
 import * as Blockly from 'blockly';
 import {ConstantProvider} from './constants';
 import {RenderInfo} from "./info";
+import {Drawer} from "./drawer";
 
 export class Renderer extends Blockly.zelos.Renderer {
 
@@ -10,6 +11,10 @@ export class Renderer extends Blockly.zelos.Renderer {
 
     makeConstants_() {
         return new ConstantProvider();
+    }
+
+    makeDrawer_(block, info) {
+        return new Drawer(block, info);
     }
 }
 

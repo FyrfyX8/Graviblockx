@@ -245,6 +245,17 @@ export const toolboxCategories= {
     },
     {
       kind: 'category',
+      name: 'Flow',
+      categorystyle: 'flow_category',
+      contents: [
+        {
+          kind: 'block',
+          type: 'flow_connection_test',
+        },
+      ]
+    },
+    {
+      kind: 'category',
       name: 'Math',
       categorystyle: 'math_category',
       contents: [
@@ -621,20 +632,6 @@ export const toolboxCategories= {
             },
           },
         },
-        {
-          kind: 'block',
-          type: 'add_text',
-          inputs: {
-            TEXT: {
-              shadow: {
-                type: 'text',
-                fields: {
-                  TEXT: 'abc',
-                },
-              },
-            },
-          },
-        },
       ],
     },
     {
@@ -754,6 +751,14 @@ export const toolboxCategories= {
           fields: {
             CODE: 'print("hello world")',
           },
+        },
+        {
+          kind: 'block',
+          type: 'special_inject',
+        },
+        {
+          kind: 'block',
+          type: 'special_convert_block',
         },
       ]
     },

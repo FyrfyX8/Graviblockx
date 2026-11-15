@@ -4,34 +4,75 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import * as BlockCodeEditor from './block-code-editor'
-import * as Blockly from 'blockly'
+import * as Blockly from 'blockly';
+import {registerContinuousToolbox} from "@blockly/continuous-toolbox";
+import {save, load} from './serialization';
+import {toolboxCategories} from './toolbox';
+import {gtvisual} from "./themes/gtvisual";
+import {ejectInvalidSignalBlock, SequenceConnectionChecker} from "./blocks/sequence";
+import './renderers/gtzelos/gtzelos'
+import './index.css';
+import * as TrackFlowEditor from './track-flow-editor';
 
-import * as TrackFlowEditor from './track-flow-editor'
+// Block imports
+import {blocks} from './blocks/blocks';
+
+// code generation imports
+import {forBlock} from './generators/python/python';
+import {generate_script} from "./generators/python/script_generator";
+import {pythonGenerator} from 'blockly/python';
+
+// Register the blocks and generator with Blockly
+Blockly.common.defineBlocks(blocks);
+Object.assign(pythonGenerator.forBlock, forBlock);
+
+// Set up UI elements and inject Blockly
+registerContinuousToolbox();
+
+// set hat extention for Event Blocks
+Blockly.Extensions.register('event_hat', function () {
+  this.hat = 'cap';
+});
 
 const codeDiv = document.getElementById('generatedCode').firstChild;
 const outputDiv = document.getElementById('output');
+const blocklyDiv = document.getElementById('blocklyDiv');
+const workspace = Blockly.inject(blocklyDiv, {
+  toolbox: toolboxCategories,
+  renderer: 'gtzelos',
+  plugins: {
+    connectionChecker: SequenceConnectionChecker,
+    flyoutsVerticalToolbox: 'ContinuousFlyout',
+    metricsManager: 'ContinuousMetrics',
+    toolbox: 'ContinuousToolbox',
+  },
+  zoom: {
+    controls: true,
+    wheel: true,
+    startScale: 0.6,
+    maxScale: 1,
+    minScale: 0.4,
+    scaleSpeed: 1.1,
+  },
+  theme: gtvisual,
+});
 
-let code = "";
 
+/**
+ * @override
+ */
+Blockly.VerticalFlyout.prototype.getFlyoutScale = function() {
+  return 0.6;
+};
 
-const EDITOR = {
-  CODE: 'code',
-  FLOW: 'flow',
-}
+let code = ""
 
+const runCode = () => {
 
-const getCode = () => {
   try {
-
-    code = BlockCodeEditor.getCode();
-
-    codeDiv.innerText = code
-
-    outputDiv.innerHTML = '';
+    code = generate_script(workspace);
   }
   catch (e) {
-    console.error('error while generating code:', e);
   }
 
   codeDiv.innerText = code
@@ -39,32 +80,34 @@ const getCode = () => {
   outputDiv.innerHTML = '';
 };
 
-function showEditor(editor) {
-  document.getElementById('blocklyDiv').style.display =
-      editor === 'code' ? 'block' : 'none';
+// Load the initial state from storage and run the code.
+load(workspace);
+runCode();
 
-  document.getElementById('reteDiv').style.display =
-      editor === 'flow' ? 'block' : 'none';
-
-  getCode()
-}
-
-showEditor(EDITOR.CODE)
-
+// Every time the workspace changes state, save the changes to storage.
+workspace.addChangeListener((e) => {
+  // UI events are things like scrolling, zooming, etc.
+  // No need to save after one of these.
+  if (e.isUiEvent) return;
+  save(workspace);
+});
 
 // Whenever the workspace changes meaningfully, run the code again.
-BlockCodeEditor.workspace.addChangeListener((e) => {
+workspace.addChangeListener((e) => {
   // Don't run the code when the workspace finishes loading; we're
   // already running it once when the application starts.
   // Don't run the code during drags; we might have invalid state.
   if (
       e.isUiEvent ||
       e.type == Blockly.Events.FINISHED_LOADING ||
-      BlockCodeEditor.workspace.isDragging()
+      workspace.isDragging()
   ) {
     return;
   }
-  getCode();
+  runCode();
 });
 
-getCode();
+// check
+workspace.addChangeListener((event) => {
+  ejectInvalidSignalBlock(workspace, event);
+});

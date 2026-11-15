@@ -97,14 +97,15 @@ class FieldCodeEditor extends Blockly.Field {
     }
 
     updateEditorSize(width, height) {
-        console.log('w:', width, 'h:', height);
+        // console.log('w:', width, 'h:', height);
+
         this.foreignObject.setAttribute('width', width);
         this.foreignObject.setAttribute('height', height);
 
 
         this.size_ = new Blockly.utils.Size(width, height);
 
-        console.log(this.size_);
+        // console.log(this.size_);
     }
 
     render_() {

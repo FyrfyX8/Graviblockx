@@ -1,9 +1,35 @@
 import * as Blockly from 'blockly';
+import {FlowSocket} from '../../input/flow_socket'
+import {FlowSocketMeasurable} from "./measurables/flow_socket";
+import {logic} from "blockly/blocks";
 
 const Types = Blockly.blockRendering.Types
 
 
 export class RenderInfo extends Blockly.zelos.RenderInfo {
+
+    constructor(renderer, block) {
+        super(renderer, block);
+
+        this.hasFlowConnection = false;
+    }
+
+    addInput_(input, activeRow) {
+        if (input instanceof FlowSocket) {
+            this.hasFlowConnection = true;
+            activeRow.elements.push(
+                new FlowSocketMeasurable(this.constants_, input)
+            );
+            activeRow.hasExternalInput = true;
+            return;
+        }
+        super.addInput_(input, activeRow);
+    }
+
+    shouldStartNewRow_(currInput, prevInput) {
+        if (prevInput instanceof FlowSocket) return true;
+        return super.shouldStartNewRow_(currInput, prevInput);
+    }
 
     getNegativeSpacing_(elem) {
 
@@ -23,8 +49,6 @@ export class RenderInfo extends Blockly.zelos.RenderInfo {
 
                 const height = connectionHeight;
                 const factor = height < 60 ? 1 : 1.5;
-
-                console.log(height, factor);
 
                 return (
                     connectionWidth -

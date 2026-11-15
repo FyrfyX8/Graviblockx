@@ -5,7 +5,7 @@
  */
 
 import * as Blockly from 'blockly/core';
-import '../fields/code_editor';
+import '../fields/code_editor_input';
 
 const specialCustomImports = {
     type: 'special_custom_imports',
@@ -38,6 +38,23 @@ const specialInject = {
     style: "special_blocks",
     message0: 'Inject',
     extensions: ["event_hat"],
+    nextStatement: null,
+    tooltip: '',
+    helpUrl: '',
+};
+
+const specialConvertBlock = {
+    type: 'special_convert_block',
+    style: "special_blocks",
+    message0: 'convert %1',
+    args0: [
+        {
+            type: 'input_statement',
+            name: 'IN',
+            check: null,
+        },
+    ],
+    output: 'Boolean',
     tooltip: '',
     helpUrl: '',
 };
@@ -46,4 +63,6 @@ const specialInject = {
 export const specialBlocks = Blockly.common.createBlockDefinitionsFromJsonArray([
     specialCustomImports,
     specialCustomCode,
+    specialInject,
+    specialConvertBlock,
 ]);

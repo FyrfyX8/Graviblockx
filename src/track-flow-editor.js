@@ -12,70 +12,50 @@ import {
     Presets as LitPresets
 } from '@retejs/lit-plugin';
 
+export const container = document.getElementById('blocklyDiv');
 
-async function createEditor() {
-    const container = document.getElementById('reteDiv');
+export const editor = new Rete.NodeEditor();
 
-    // Editor erstellen
-    const editor = new Rete.NodeEditor();
+export const workspace = new AreaPlugin(container);
 
-    // Arbeitsfläche erstellen
-    const area = new AreaPlugin(container);
+export const connection = new ConnectionPlugin();
 
-    // Verbindungen ermöglichen
-    const connection = new ConnectionPlugin();
+export const render = new LitPlugin();
 
+export const preset = Rete.ClassicPreset
+
+const sockets = {};
+
+class TypedSocket extends preset.Socket {
+    constructor(types) {
+        super();
+        this.types = types;
+    }
+
+
+}
+
+export async function createEditor() {
     connection.addPreset(ConnectionPresets.classic.setup());
-
-    // React-Renderer
-    const render = new LitPlugin();
 
     render.addPreset(LitPresets.classic.setup());
 
-    // Plugins verbinden
-    editor.use(area);
-    area.use(connection);
-    area.use(render);
+    editor.use(workspace);
+    workspace.use(connection);
+    workspace.use(render);
 
-    // Socket erstellen
-    const socket = new Rete.ClassicPreset.Socket('track');
+    sockets[null] = new TypedSocket(null);
 
-    // Erster Node
-    const nodeA = new Rete.ClassicPreset.Node('Gerade');
+    const test_node = new preset.Node('test_node');
 
-    nodeA.addOutput(
-        'out',
-        new Rete.ClassicPreset.Output(socket, 'Ausgang')
-    );
+    test_node.addInput('test', new preset.Input(sockets[null]));
 
-    // Zweiter Node
-    const nodeB = new Rete.ClassicPreset.Node('Kurve');
+    console.log(test_node);
+    await editor.addNode(test_node);
 
-    nodeB.addInput(
-        'in',
-        new Rete.ClassicPreset.Input(socket, 'Eingang')
-    );
-
-    // Nodes hinzufügen
-    await editor.addNode(nodeA);
-    await editor.addNode(nodeB);
-
-    // Positionen setzen
-    await area.translate(nodeA.id, { x: 100, y: 100 });
-    await area.translate(nodeB.id, { x: 400, y: 100 });
-
-    // Verbindung erstellen
-    await editor.addConnection(
-        new Rete.ClassicPreset.Connection(
-            nodeA, 'out',
-            nodeB, 'in'
-        )
-    );
-
-    // Ansicht an Nodes anpassen
-    AreaExtensions.zoomAt(area, editor.getNodes());
-
-    return { editor, area };
+    await AreaExtensions.zoomAt(workspace, editor.getNodes())
 }
 
-createEditor();
+async function addConnection(){
+
+}
