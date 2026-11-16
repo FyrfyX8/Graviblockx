@@ -1,7 +1,7 @@
 import * as Blockly from 'blockly';
 import {ConnectionType} from "blockly";
-import {FlowSocketMeasurable} from "./measurables/flow_socket";
-import {FlowSocket} from "../../input/flow_socket";
+import {FlowHandleMeasurable} from "./measurables/flow_handle";
+import {FlowHandle} from "../../input/flow_handle";
 
 export class ConstantProvider extends Blockly.zelos.ConstantProvider {
 
@@ -201,7 +201,7 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
     shapeFor(connection) {
         const checks = connection.getCheck();
         const parentInput = connection.getParentInput();
-        if (parentInput instanceof FlowSocket) {
+        if (parentInput instanceof FlowHandle) {
             return this.SEMICIRCLE
         }
         switch (connection.type) {

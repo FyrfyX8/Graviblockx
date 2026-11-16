@@ -12,7 +12,6 @@ import {gtvisual} from "./themes/gtvisual";
 import {ejectInvalidSignalBlock, SequenceConnectionChecker} from "./blocks/sequence";
 import './renderers/gtzelos/gtzelos'
 import './index.css';
-import * as TrackFlowEditor from './track-flow-editor';
 
 // Block imports
 import {blocks} from './blocks/blocks';

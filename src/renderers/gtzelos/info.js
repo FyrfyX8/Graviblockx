@@ -1,6 +1,6 @@
 import * as Blockly from 'blockly';
-import {FlowSocket} from '../../input/flow_socket'
-import {FlowSocketMeasurable} from "./measurables/flow_socket";
+import {FlowHandle} from '../../input/flow_handle'
+import {FlowHandleMeasurable} from "./measurables/flow_handle";
 import {logic} from "blockly/blocks";
 
 const Types = Blockly.blockRendering.Types
@@ -15,10 +15,10 @@ export class RenderInfo extends Blockly.zelos.RenderInfo {
     }
 
     addInput_(input, activeRow) {
-        if (input instanceof FlowSocket) {
+        if (input instanceof FlowHandle) {
             this.hasFlowConnection = true;
             activeRow.elements.push(
-                new FlowSocketMeasurable(this.constants_, input)
+                new FlowHandleMeasurable(this.constants_, input)
             );
             activeRow.hasExternalInput = true;
             return;
@@ -27,7 +27,7 @@ export class RenderInfo extends Blockly.zelos.RenderInfo {
     }
 
     shouldStartNewRow_(currInput, prevInput) {
-        if (prevInput instanceof FlowSocket) return true;
+        if (prevInput instanceof FlowHandle) return true;
         return super.shouldStartNewRow_(currInput, prevInput);
     }
 

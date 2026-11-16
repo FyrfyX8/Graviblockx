@@ -1,6 +1,6 @@
 import * as Blockly from 'blockly';
-import {FlowSocket} from "../../input/flow_socket";
-import {FlowSocketMeasurable} from "./measurables/flow_socket";
+import {FlowHandle} from "../../input/flow_handle";
+import {FlowHandleMeasurable} from "./measurables/flow_handle";
 
 export class Drawer extends Blockly.zelos.Drawer {
     drawOutline_() {
@@ -16,7 +16,7 @@ export class Drawer extends Blockly.zelos.Drawer {
                 const nextRow = this.info_.rows[r+2];
 
                 // Insert checks for your input here!
-                if (row.getLastInput() instanceof FlowSocketMeasurable) {
+                if (row.getLastInput() instanceof FlowHandleMeasurable) {
                     this.drawFlowConnection_(row, previousRow, nextRow);
                     this.drawValueInput_(row)
                 } else if (row.hasJaggedEdge) {
@@ -37,7 +37,7 @@ export class Drawer extends Blockly.zelos.Drawer {
     }
 
     drawConnectionHighlightPath(measurable) {
-        if (measurable instanceof FlowSocketMeasurable) {
+        if (measurable instanceof FlowHandleMeasurable) {
             return Blockly.blockRendering.Drawer.prototype
                 .drawConnectionHighlightPath.call(this, measurable);
         }

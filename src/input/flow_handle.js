@@ -1,6 +1,6 @@
 import * as Blockly from 'blockly'
 
-export class FlowSocket extends Blockly.inputs.EndRowInput {
+export class FlowHandle extends Blockly.inputs.EndRowInput {
 
     constructor(name, block) {
         super(name, block);
@@ -11,4 +11,4 @@ export class FlowSocket extends Blockly.inputs.EndRowInput {
     }
 }
 
-Blockly.registry.register(Blockly.registry.Type.INPUT, 'flow_connection', FlowSocket);
+Blockly.registry.register(Blockly.registry.Type.INPUT, 'flow_connection', FlowHandle);
