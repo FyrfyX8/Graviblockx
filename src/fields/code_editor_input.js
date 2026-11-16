@@ -4,12 +4,13 @@ import { EditorView, keymap } from '@codemirror/view';
 import { python } from '@codemirror/lang-python';
 import { indentWithTab } from '@codemirror/commands';
 import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
+import {Grid} from "blockly";
 
 const EDITOR_WIDTH = 300;
-const MIN_EDITOR_HEIGHT = 50;
-
 const PADDING = 8;
-const BORDER_WIDTH = 2;
+const MIN_EDITOR_HEIGHT = 50;
+const LINE_HEIGHT = 42;
+
 
 class FieldCodeEditor extends Blockly.Field {
     constructor(value, validator) {
@@ -30,7 +31,6 @@ class FieldCodeEditor extends Blockly.Field {
     }
 
     initView() {
-        this.createBorderRect_()
         this.foreignObject = document.createElementNS(
             'http://www.w3.org/2000/svg',
             'foreignObject'
@@ -57,7 +57,7 @@ class FieldCodeEditor extends Blockly.Field {
                     if (!update.docChanged) return;
 
                     this.setValue(update.state.doc.toString());
-                    this.updateEditorSize();
+                    this.getEditorSize();
                 }),
 
             ],
@@ -72,7 +72,6 @@ class FieldCodeEditor extends Blockly.Field {
         });
 
         this.updateBorderColor()
-        this.updateEditorSize()
     }
 
     updateBorderColor() {
@@ -81,33 +80,38 @@ class FieldCodeEditor extends Blockly.Field {
         this.container.style.borderColor = block.getColourTertiary();
     }
 
-    updateEditorSize() {
+    getEditorSize() {
         if (!this.editor) return;
 
         this.editor.requestMeasure()
 
-        const contentHeight = this.editor.contentHeight;
-        const lineHeight = this.editor.defaultLineHeight;
-        const padding = this.editor.documentPadding.bottom;
+        const lines = this.editor.viewportLineBlocks.length;
 
         const height = Math.max(
             MIN_EDITOR_HEIGHT,
-            contentHeight + padding
+            lines * LINE_HEIGHT + PADDING,
         );
 
-        this.editorHeight = height;
+        return height;
 
+    }
+
+    updateEditorSize(width, height) {
+        // console.log('w:', width, 'h:', height);
+
+        this.foreignObject.setAttribute('width', width);
         this.foreignObject.setAttribute('height', height);
 
-        this.size_ = new Blockly.utils.Size(EDITOR_WIDTH, height);
+
+        this.size_ = new Blockly.utils.Size(width, height);
+
+        // console.log(this.size_);
     }
 
     render_() {
-        const height = this.editorHeight ?? MIN_EDITOR_HEIGHT;
-
-        this.foreignObject.setAttribute('height', height);
-
-        this.size_ = new Blockly.utils.Size(EDITOR_WIDTH, height);
+        const height = this.getEditorSize();
+        this.updateBorderColor();
+        this.updateEditorSize(EDITOR_WIDTH, height);
     }
 }
 

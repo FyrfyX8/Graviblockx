@@ -446,6 +446,22 @@ const signalStoneOfSignal = {
     helpUrl: '',
 }
 
+const signalTest = {
+    type: 'signal_test',
+    style: "signal_blocks",
+    message0: 'Test Signal %1',
+    args0: [
+        {
+            type: 'input_value',
+            name: 'DUMMY',
+            check: null,
+        },
+    ],
+    output: "GTsignal",
+    tooltip: '',
+    helpUrl: '',
+}
+
 
 export const signalBlocks = Blockly.common.createBlockDefinitionsFromJsonArray([
     signalSend,
@@ -464,4 +480,5 @@ export const signalBlocks = Blockly.common.createBlockDefinitionsFromJsonArray([
     signalColorOfSignal,
     signalStatusOfSignal,
     signalStoneOfSignal,
+    signalTest
 ]);

@@ -6,26 +6,23 @@
 
 import * as Blockly from 'blockly';
 import {registerContinuousToolbox} from "@blockly/continuous-toolbox";
-import {blocks} from './blocks/text';
-import {eventBlocks} from './blocks/events';
-import {signalBlocks} from "./blocks/signals";
-import {sequenceBlocks, ejectInvalidSignalBlock, SequenceConnectionChecker} from "./blocks/sequence";
-import {specialBlocks} from "./blocks/special";
-import {forBlock} from './generators/python/python';
-import {generate_script} from "./generators/python/script_generator";
-import {pythonGenerator} from 'blockly/python';
 import {save, load} from './serialization';
 import {toolboxCategories} from './toolbox';
 import {gtvisual} from "./themes/gtvisual";
-import './index.css';
+import {ejectInvalidSignalBlock, SequenceConnectionChecker} from "./blocks/sequence";
 import './renderers/gtzelos/gtzelos'
+import './index.css';
+
+// Block imports
+import {blocks} from './blocks/blocks';
+
+// code generation imports
+import {forBlock} from './generators/python/python';
+import {generate_script} from "./generators/python/script_generator";
+import {pythonGenerator} from 'blockly/python';
 
 // Register the blocks and generator with Blockly
 Blockly.common.defineBlocks(blocks);
-Blockly.common.defineBlocks(eventBlocks);
-Blockly.common.defineBlocks(signalBlocks);
-Blockly.common.defineBlocks(sequenceBlocks);
-Blockly.common.defineBlocks(specialBlocks);
 Object.assign(pythonGenerator.forBlock, forBlock);
 
 // Set up UI elements and inject Blockly
@@ -49,8 +46,8 @@ const workspace = Blockly.inject(blocklyDiv, {
     toolbox: 'ContinuousToolbox',
   },
   zoom: {
-    controls: false,
-    wheel: false,
+    controls: true,
+    wheel: true,
     startScale: 0.6,
     maxScale: 1,
     minScale: 0.4,
@@ -58,6 +55,14 @@ const workspace = Blockly.inject(blocklyDiv, {
   },
   theme: gtvisual,
 });
+
+
+/**
+ * @override
+ */
+Blockly.VerticalFlyout.prototype.getFlyoutScale = function() {
+  return 0.6;
+};
 
 let code = ""
 
@@ -92,9 +97,9 @@ workspace.addChangeListener((e) => {
   // already running it once when the application starts.
   // Don't run the code during drags; we might have invalid state.
   if (
-    e.isUiEvent ||
-    e.type == Blockly.Events.FINISHED_LOADING ||
-    workspace.isDragging()
+      e.isUiEvent ||
+      e.type == Blockly.Events.FINISHED_LOADING ||
+      workspace.isDragging()
   ) {
     return;
   }

@@ -14,10 +14,13 @@ export const gtvisual = Blockly.Theme.defineTheme('customTheme', {
             colour: '#c9b81e'
         },
         signal_category: {
-            colour: '#03a4bd'
+            colour: '#2cbcc1'
         },
         sequence_category: {
-            colour: '#17ad97'
+            colour: '#1bbc8c'
+        },
+        flow_category: {
+            colour: '#5c53da'
         },
         math_category: {
             colour: '#2127db'
@@ -35,7 +38,7 @@ export const gtvisual = Blockly.Theme.defineTheme('customTheme', {
             colour: '#ed8e2f'
         },
         procedure_category: {
-            colour: '#bf18b9'
+            colour: '#d118cb'
         },
     },
 
@@ -56,14 +59,19 @@ export const gtvisual = Blockly.Theme.defineTheme('customTheme', {
             colourTertiary: '#a19318',
         },
         signal_blocks: {
-            colourPrimary: '#03a4bd',
-            colourSecondary: '#68c8d7',
-            colourTertiary: '#028397',
+            colourPrimary: '#2cbcc1',
+            colourSecondary: '#80d7da',
+            colourTertiary: '#23969a',
         },
         sequence_blocks: {
-            colourPrimary: '#17ad97',
-            colourSecondary: '#74cec1',
-            colourTertiary: '#128a79',
+            colourPrimary: '#1bbc8c',
+            colourSecondary: '#76d7ba',
+            colourTertiary: '#169670',
+        },
+        flow_blocks: {
+            colourPrimary: '#5371da',
+            colourSecondary: '#98aae9',
+            colourTertiary: '#425aae',
         },
         math_blocks: {
             colourPrimary: '#2127db',
