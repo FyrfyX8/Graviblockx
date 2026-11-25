@@ -6,32 +6,20 @@
 
 import * as Blockly from 'blockly/core';
 
-const eventReceivedPowerSignal = {
-    type: 'event_received_power_signal',
+const eventOnReceivedPowerSignal = {
+    type: 'event_on_received_power_signal',
     style: "event_blocks",
-    message0: 'when Power signal received %1',
+    message0: 'when Power signal received',
     extensions: ["event_hat"],
-    args0: [
-        {
-            type: 'input_dummy',
-            name: 'DUMMY',
-        },
-    ],
     nextStatement: null,
     tooltip: '',
     helpUrl: '',
 };
 
-const signalReceivedPowerSignal = {
-    type: 'signal_received_power_signal',
+const eventReceivedPowerSignal = {
+    type: 'event_signal_received_power_signal',
     style: "event_blocks",
-    message0: 'received signal %1',
-    args0: [
-        {
-            type: 'input_dummy',
-            name: 'DUMMY',
-        },
-    ],
+    message0: 'received signal',
     output: "GTsignal",
     tooltip: '',
     helpUrl: '',
@@ -40,14 +28,8 @@ const signalReceivedPowerSignal = {
 const eventOnScriptStart = {
     type: 'event_on_script_start',
     style: "event_blocks",
-    message0: 'when script started %1',
+    message0: 'when script started',
     extensions: ["event_hat"],
-    args0: [
-        {
-            type: 'input_dummy',
-            name: 'DUMMY',
-        },
-    ],
     nextStatement: null,
     tooltip: '',
     helpUrl: '',
@@ -56,14 +38,8 @@ const eventOnScriptStart = {
 const eventOnScriptEnd = {
     type: 'event_on_script_end',
     style: "event_blocks",
-    message0: 'when script is done %1',
+    message0: 'before script ends',
     extensions: ["event_hat"],
-    args0: [
-        {
-            type: 'input_dummy',
-            name: 'DUMMY',
-        },
-    ],
     nextStatement: null,
     tooltip: '',
     helpUrl: '',
@@ -72,14 +48,8 @@ const eventOnScriptEnd = {
 const eventConnectConnected = {
     type: 'event_connect_connected',
     style: "event_blocks",
-    message0: 'when Connect connected %1',
+    message0: 'after Connect connected',
     extensions: ["event_hat"],
-    args0: [
-        {
-            type: 'input_dummy',
-            name: 'DUMMY',
-        },
-    ],
     nextStatement: null,
     tooltip: '',
     helpUrl: '',
@@ -88,20 +58,18 @@ const eventConnectConnected = {
 const eventConnectDisconnected = {
     type: 'event_connect_disconnected',
     style: "event_blocks",
-    message0: 'when Connect disconnected %1',
+    message0: 'after Connect disconnected',
     extensions: ["event_hat"],
-    args0: [
-        {
-            type: 'input_dummy',
-            name: 'DUMMY',
-        },
-    ],
     nextStatement: null,
     tooltip: '',
     helpUrl: '',
 };
 
 export const eventBlocks = Blockly.common.createBlockDefinitionsFromJsonArray([
+    eventOnReceivedPowerSignal,
     eventReceivedPowerSignal,
-    signalReceivedPowerSignal,
+    eventOnScriptStart,
+    eventOnScriptEnd,
+    eventConnectConnected,
+    eventConnectDisconnected,
 ]);

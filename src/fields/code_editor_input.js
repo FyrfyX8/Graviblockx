@@ -7,16 +7,14 @@ import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language'
 import {Grid} from "blockly";
 
 const EDITOR_WIDTH = 300;
-const PADDING = 8;
+const PADDING = 16;
 const MIN_EDITOR_HEIGHT = 50;
-const LINE_HEIGHT = 42;
 
 
 class FieldCodeEditor extends Blockly.Field {
     constructor(value, validator) {
         super(value, validator);
 
-        this.editorHeight = MIN_EDITOR_HEIGHT;
         this.SERIALIZABLE = true;
         this.foreignObject = null;
         this.editor = null;
@@ -38,6 +36,8 @@ class FieldCodeEditor extends Blockly.Field {
 
         this.foreignObject.setAttribute('width', EDITOR_WIDTH);
         this.foreignObject.setAttribute('height', MIN_EDITOR_HEIGHT);
+        this.foreignObject.setAttribute('y', 6);
+        this.foreignObject.setAttribute('x', -1);
 
         this.container = document.createElement('div');
         this.container.className = 'blockly-code-editor';
@@ -56,8 +56,11 @@ class FieldCodeEditor extends Blockly.Field {
                 EditorView.updateListener.of(update => {
                     if (!update.docChanged) return;
 
-                    this.setValue(update.state.doc.toString());
-                    this.getEditorSize();
+                    try {
+                        this.setValue(update.state.doc.toString());
+                    }
+                    catch (e) {}
+                    this.getEditorSize_();
                 }),
 
             ],
@@ -71,47 +74,48 @@ class FieldCodeEditor extends Blockly.Field {
             }
         });
 
-        this.updateBorderColor()
+        this.updateEditorColors_()
     }
 
-    updateBorderColor() {
+    updateEditorColors_() {
         const block = this.getSourceBlock();
 
         this.container.style.borderColor = block.getColourTertiary();
     }
 
-    getEditorSize() {
-        if (!this.editor) return;
+    getEditorSize_() {
+        if (!this.editor) return MIN_EDITOR_HEIGHT;
 
-        this.editor.requestMeasure()
+        const editorHeight = this.editor.dom.scrollHeight;
 
-        const lines = this.editor.viewportLineBlocks.length;
-
-        const height = Math.max(
+        return Math.max(
             MIN_EDITOR_HEIGHT,
-            lines * LINE_HEIGHT + PADDING,
+            editorHeight + PADDING
         );
-
-        return height;
-
     }
 
-    updateEditorSize(width, height) {
+    updateSize_(margin = 0) {
         // console.log('w:', width, 'h:', height);
+        const width = EDITOR_WIDTH
+        const height = this.getEditorSize_();
 
-        this.foreignObject.setAttribute('width', width);
-        this.foreignObject.setAttribute('height', height);
+        this.foreignObject.setAttribute('width', `${width}`);
+        this.foreignObject.setAttribute('height', `${height}`);
 
+        this.size_.width = width;
+        this.size_.height = height;
 
-        this.size_ = new Blockly.utils.Size(width, height);
+        console.log('for', this.foreignObject.getAttribute('height'), 'this', this.size_.height);
 
+        this.positionBorderRect_()
+        // console.log(this.size_);
         // console.log(this.size_);
     }
 
     render_() {
-        const height = this.getEditorSize();
-        this.updateBorderColor();
-        this.updateEditorSize(EDITOR_WIDTH, height);
+        const height = this.getEditorSize_();
+        this.updateEditorColors_();
+        this.updateSize_(EDITOR_WIDTH, height);
     }
 }
 

@@ -19,6 +19,10 @@ export const toolboxCategories= {
           type: 'controls_if',
         },
         {
+          kind: 'sep',
+          gap : 50
+        },
+        {
           kind: 'block',
           type: 'logic_compare',
         },
@@ -37,6 +41,10 @@ export const toolboxCategories= {
         {
           kind: 'block',
           type: 'logic_null',
+        },
+        {
+          kind: 'sep',
+          gap : 50
         },
         {
           kind: 'block',
@@ -105,6 +113,52 @@ export const toolboxCategories= {
           kind: 'block',
           type: 'controls_flow_statements',
         },
+        {
+          kind: 'sep',
+          gap : 50
+        },
+        {
+          kind: 'block',
+          type: 'controls_wait_s',
+          inputs: {
+            TIME: {
+              shadow: {
+                type: 'math_number',
+                fields: {
+                  NUM: 10,
+                },
+              },
+            }
+          },
+        },
+        {
+          kind: 'block',
+          type: 'controls_wait_min',
+          inputs: {
+            TIME: {
+              shadow: {
+                type: 'math_number',
+                fields: {
+                  NUM: 10,
+                },
+              },
+            }
+          },
+        },
+        {
+          kind: 'block',
+          type: 'controls_wait_h',
+          inputs: {
+            TIME: {
+              shadow: {
+                type: 'math_number',
+                fields: {
+                  NUM: 1,
+                },
+              },
+            }
+          },
+        },
       ],
     },
     {
@@ -114,11 +168,35 @@ export const toolboxCategories= {
       contents: [
         {
           kind: 'block',
-          type: 'event_received_power_signal',
+          type: 'event_on_received_power_signal',
         },
         {
           kind: 'block',
-          type: 'signal_received_power_signal',
+          type: 'event_signal_received_power_signal',
+        },
+        {
+          kind: 'sep',
+          gap : 50
+        },
+        {
+          kind: 'block',
+          type: 'event_connect_connected',
+        },
+        {
+          kind: 'block',
+          type: 'event_connect_disconnected'
+        },
+        {
+          kind: 'sep',
+          gap : 50
+        },
+        {
+          kind: 'block',
+          type: 'event_on_script_start',
+        },
+        {
+          kind: 'block',
+          type: 'event_on_script_end'
         },
       ]
     },
@@ -140,8 +218,88 @@ export const toolboxCategories= {
           type: 'signal_deactivate_connect_mode',
         },
         {
+          kind: 'sep',
+          gap : 50
+        },
+        {
           kind: 'block',
-          type: 'signal_signal',
+          type: 'signal_receiver_signal',
+          inputs: {
+            COLOR: {
+              shadow: {
+                type: 'signal_number_color_shadow',
+                fields: {
+                  COLOR: 'RED',
+                },
+              },
+            },
+            STONE: {
+              shadow: {
+                type: 'signal_number_stone_shadow',
+                fields: {
+                  STONE: 'TRIGGER',
+                },
+              },
+            },
+          },
+        },
+        {
+          kind: 'block',
+          type: 'signal_sender_signal',
+          inputs: {
+            COLOR: {
+              shadow: {
+                type: 'signal_number_color_shadow',
+                fields: {
+                  COLOR: 'RED',
+                },
+              },
+            },
+            STATUS: {
+              shadow: {
+                type: 'signal_number_status_shadow',
+                fields: {
+                  STATUS: 'ALL',
+                },
+              },
+            },
+          },
+        },
+        {
+          kind: 'block',
+          type: 'signal_special_color_detector',
+        },
+        {
+          kind: 'block',
+          type: 'signal_special_electric_cannon',
+          inputs: {
+            COLOR: {
+              shadow: {
+                type: 'signal_number_color_shadow',
+                fields: {
+                  COLOR: 'RED',
+                },
+              },
+            },
+          },
+        },
+        {
+          kind: 'block',
+          type: 'signal_special_dome_starter',
+          inputs: {
+            COLOR: {
+              shadow: {
+                type: 'signal_number_color_shadow',
+                fields: {
+                  COLOR: 'RED',
+                },
+              },
+            },
+          },
+        },
+        {
+          kind: 'block',
+          type: 'signal_full_signal',
           inputs: {
             COLOR: {
               shadow: {
@@ -167,20 +325,11 @@ export const toolboxCategories= {
                 },
               },
             },
-
           },
         },
         {
-          kind: 'block',
-          type: 'signal_special_color_detector',
-        },
-        {
-          kind: 'block',
-          type: 'signal_special_electric_cannon',
-        },
-        {
-          kind: 'block',
-          type: 'signal_special_dome_starter',
+          kind: 'sep',
+          gap : 50
         },
         {
           kind: 'block',
@@ -195,6 +344,10 @@ export const toolboxCategories= {
           type: 'signal_stone_of_signal',
         },
         {
+          kind: 'sep',
+          gap : 50
+        },
+        {
           kind: 'block',
           type: 'signal_number_color',
         },
@@ -205,10 +358,6 @@ export const toolboxCategories= {
         {
           kind: 'block',
           type: 'signal_number_stone',
-        },
-        {
-          kind: 'block',
-          type: 'signal_test',
         },
       ],
     },
@@ -222,6 +371,10 @@ export const toolboxCategories= {
           type: 'sequence_check',
         },
         {
+          kind: 'sep',
+          gap : 50
+        },
+        {
           kind: 'block',
           type: 'sequence_next',
         },
@@ -231,26 +384,15 @@ export const toolboxCategories= {
         },
         {
           kind: 'block',
-          type: 'sequence_skip',
-        },
-        {
-          kind: 'block',
           type: 'sequence_if_true',
         },
         {
-          kind: 'block',
-          type: 'signal_sequence_signal',
+          kind: 'sep',
+          gap : 50
         },
-      ]
-    },
-    {
-      kind: 'category',
-      name: 'Flow',
-      categorystyle: 'flow_category',
-      contents: [
         {
           kind: 'block',
-          type: 'flow_connection_test',
+          type: 'sequence_signal',
         },
       ]
     },
@@ -265,6 +407,14 @@ export const toolboxCategories= {
           fields: {
             NUM: 123,
           },
+        },
+        {
+          kind: 'block',
+          type: 'math_constant',
+        },
+        {
+          kind: 'sep',
+          gap : 50
         },
         {
           kind: 'block',
@@ -318,10 +468,6 @@ export const toolboxCategories= {
         },
         {
           kind: 'block',
-          type: 'math_constant',
-        },
-        {
-          kind: 'block',
           type: 'math_number_property',
           inputs: {
             NUMBER_TO_CHECK: {
@@ -350,6 +496,10 @@ export const toolboxCategories= {
               },
             },
           },
+        },
+        {
+          kind: 'sep',
+          gap : 50
         },
         {
           kind: 'block',
@@ -458,6 +608,10 @@ export const toolboxCategories= {
             },
           },
         },
+        {
+          kind: 'sep',
+          gap : 50
+        },
       ],
     },
     {
@@ -489,6 +643,24 @@ export const toolboxCategories= {
         },
         {
           kind: 'block',
+          type: 'text_print',
+          inputs: {
+            TEXT: {
+              shadow: {
+                type: 'text',
+                fields: {
+                  TEXT: '',
+                },
+              },
+            },
+          },
+        },
+        {
+          kind: 'sep',
+          gap : 50
+        },
+        {
+          kind: 'block',
           type: 'text_length',
           inputs: {
             VALUE: {
@@ -514,6 +686,10 @@ export const toolboxCategories= {
               },
             },
           },
+        },
+        {
+          kind: 'sep',
+          gap : 50
         },
         {
           kind: 'block',
@@ -555,6 +731,10 @@ export const toolboxCategories= {
               },
             },
           },
+        },
+        {
+          kind: 'sep',
+          gap : 50
         },
         {
           kind: 'block',
@@ -658,12 +838,20 @@ export const toolboxCategories= {
           },
         },
         {
+          kind: 'sep',
+          gap : 50
+        },
+        {
           kind: 'block',
           type: 'lists_length',
         },
         {
           kind: 'block',
           type: 'lists_isEmpty',
+        },
+        {
+          kind: 'sep',
+          gap : 50
         },
         {
           kind: 'block',
@@ -710,6 +898,10 @@ export const toolboxCategories= {
           },
         },
         {
+          kind: 'sep',
+          gap : 50
+        },
+        {
           kind: 'block',
           type: 'lists_split',
           inputs: {
@@ -747,18 +939,18 @@ export const toolboxCategories= {
         },
         {
           kind: 'block',
-          type: 'special_custom_code',
-          fields: {
-            CODE: 'print("hello world")',
-          },
-        },
-        {
-          kind: 'block',
           type: 'special_inject',
         },
         {
           kind: 'block',
-          type: 'special_convert_block',
+          type: 'special_custom_code',
+          fields: {
+            CODE: `print('hello world')`,
+          },
+        },
+        {
+          kind: 'block',
+          type: 'special_log',
         },
       ]
     },

@@ -2,7 +2,6 @@ import {ConstantProvider} from './constants.js';
 import {Drawer} from './drawer.js';
 import {RenderInfo} from './info.js';
 import {BottomRow} from './measurables/bottom_row.js';
-import {StatementInput} from './measurables/inputs.js';
 import {RightConnectionShape} from './measurables/row_elements.js';
 import {TopRow} from './measurables/top_row.js';
 import {PathObject} from './path_object.js';
@@ -16,6 +15,5 @@ export {
     Renderer,
     RenderInfo,
     RightConnectionShape,
-    StatementInput,
     TopRow,
 };

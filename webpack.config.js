@@ -1,5 +1,6 @@
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const webpack = require('webpack');
 
 // Base config that applies to either development or production mode.
 const config = {
@@ -20,7 +21,25 @@ const config = {
   },
   // Enable webpack-dev-server to get hot refresh of the app.
   devServer: {
-    static: './build',
+    static: [
+      {
+        directory: path.resolve(__dirname, 'build'),
+      },
+      {
+        directory: path.resolve(
+            __dirname,
+            'node_modules/monaco-editor'
+        ),
+        publicPath: '/node_modules/monaco-editor/',
+      },
+      {
+        directory: path.resolve(
+            __dirname,
+            'node_modules/monaco-editor'
+        ),
+        publicPath: '/node_modules/@blockly/dev-tools/node_modules/monaco-editor/',
+      },
+    ],
   },
   module: {
     rules: [
@@ -38,11 +57,15 @@ const config = {
     new HtmlWebpackPlugin({
       template: 'src/index.html',
     }),
+    new webpack.ProvidePlugin({
+      process: 'process/browser.js'
+    })
   ],
 };
 
 module.exports = (env, argv) => {
   if (argv.mode === 'development') {
+
     // Set the output path to the `build` directory
     // so we don't clobber production builds.
     config.output.path = path.resolve(__dirname, 'build');
@@ -57,6 +80,7 @@ module.exports = (env, argv) => {
       test: /(blockly[/\\].*\.js)$/,
       use: [require.resolve('source-map-loader')],
       enforce: 'pre',
+
     });
 
     // Ignore spurious warnings from source-map-loader

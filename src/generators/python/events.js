@@ -1,7 +1,7 @@
 import {pythonGenerator, Order} from 'blockly/python';
 import {insertCode} from "./python";
 
-pythonGenerator.forBlock['event_received_power_signal'] = function (block, generator) {
+pythonGenerator.forBlock['event_on_received_power_signal'] = function (block, generator) {
 
     const func_name = generator.nameDB_.getDistinctName('on_received_power_signal','event_received_power_signal');
 

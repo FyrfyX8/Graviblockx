@@ -34,25 +34,37 @@ export const generate_script = (workspace) => {
         pythonGenerator.blockToCode(block)
     );
 
-    // get user variables
-    const code_user_variables = Object.entries(pythonGenerator.definitions_)
-        .filter(([key]) => !key.startsWith('%'))
-        .map(([, value]) => value)
-        .join('\n');
-
-    // get user functions
-    const code_user_functions = Object.entries(pythonGenerator.definitions_)
-        .filter(([key]) => key.startsWith('%'))
-        // add async keyword before function definition
-        .map(([, value]) => value.replace('\ndef ', '\nasync def '))
-        .join('\n');
-
     // generate code of event blocks
     const code_event_functions = workspace
         .getAllBlocks(false)
         .filter(block => block.type.startsWith("event")).map(block =>
             pythonGenerator.blockToCode(block)
         ).join("");
+
+    const entrGeneratorDefinitions = Object.entries(pythonGenerator.definitions_);
+    const generatorDefinitions = pythonGenerator.definitions_;
+
+    console.log(generatorDefinitions);
+
+    const code_user_imports = entrGeneratorDefinitions
+        .filter(([key]) => key.startsWith('import'))
+        .map(([, value]) => value)
+        .join('\n');
+
+    console.log(code_user_imports);
+
+    // get user variables
+    const code_user_variables = entrGeneratorDefinitions
+        .filter(([key]) => key.startsWith('variables'))
+        .map(([, value]) => value)
+        .join('\n');
+
+    // get user functions
+    const code_user_functions = entrGeneratorDefinitions
+        .filter(([key]) => key.startsWith('%'))
+        // add async keyword before function definition
+        .map(([, value]) => value.replace('\ndef ', '\nasync def '))
+        .join('\n');
 
     // script slit in each function
     const code_header = `# this script has ben generated using
@@ -126,10 +138,11 @@ ${insertCode["on_program_shutdown"].length > 0 ? '   ' + insertCode["on_program_
         logger.warning("Interrupted by user.")`
 
     return code_imports +
+        (code_user_imports ? code_user_imports + '\n\n' : '') +
         code_program_variables +
-        (code_user_variables ? code_user_variables+ '\n\n' : '') +
+        (code_user_variables ? code_user_variables + '\n\n' : '') +
         code_event_functions +
-        (code_user_functions ? code_user_functions+ '\n' : '') +
+        (code_user_functions ? code_user_functions + '\n' : '') +
         code_async_disconnect_cb +
         code_async_notification_cb +
         code_async_setup +
