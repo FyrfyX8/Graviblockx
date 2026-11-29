@@ -19,6 +19,10 @@ export const toolboxCategories= {
           type: 'controls_if',
         },
         {
+          kind: 'block',
+          type: 'controls_match',
+        },
+        {
           kind: 'sep',
           gap : 50
         },
@@ -172,7 +176,7 @@ export const toolboxCategories= {
         },
         {
           kind: 'block',
-          type: 'event_signal_received_power_signal',
+          type: 'signal_received_power_signal',
         },
         {
           kind: 'sep',
@@ -208,6 +212,10 @@ export const toolboxCategories= {
         {
           kind: 'block',
           type: 'signal_send',
+        },
+        {
+          kind: 'block',
+          type: 'signal_send_full',
         },
         {
           kind: 'block',
@@ -946,6 +954,13 @@ export const toolboxCategories= {
           type: 'special_custom_code',
           fields: {
             CODE: `print('hello world')`,
+          },
+        },
+        {
+          kind: 'block',
+          type: 'special_custom_code_variable',
+          fields: {
+            CODE: '[1, 2, 4]',
           },
         },
         {

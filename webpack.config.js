@@ -4,7 +4,10 @@ const webpack = require('webpack');
 
 // Base config that applies to either development or production mode.
 const config = {
-  entry: './src/index.js',
+  entry: {
+    index: './src/index.js',
+    headless: './src/headless.js',
+  },
   output: {
     // Compile the source files into a bundle.
     filename: 'bundle.js',

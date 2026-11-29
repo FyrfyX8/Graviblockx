@@ -6,7 +6,6 @@ import {FlowHandle} from "../../input/flow_handle";
 
 const svgPaths = Blockly.utils.svgPaths
 
-
 export class ConstantProvider extends Blockly.zelos.ConstantProvider {
 
     SHAPES = {
@@ -28,51 +27,29 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
      * shape on its left or right edge, the block elements are aligned such that
      * the padding specified is reached.
      */
-    SHAPE_IN_SHAPE_PADDING = {
-        1: {
-            // Outer shape: hexagon.
-            0: 5 * this.GRID_UNIT, // Field in hexagon.
-            1: 2 * this.GRID_UNIT, // Hexagon in hexagon.
-            2: 5 * this.GRID_UNIT, // Round in hexagon.
-            3: 5 * this.GRID_UNIT, // Square in hexagon.
-            4: 3 * this.GRID_UNIT, // Askew in hexagon.
-        },
-        2: {
-            // Outer shape: round.
-            0: 3 * this.GRID_UNIT, // Field in round.
-            1: 3 * this.GRID_UNIT, // Hexagon in round.
-            2: 1 * this.GRID_UNIT, // Round in round.
-            3: 4 * this.GRID_UNIT, // Square in round.
-            4: 3 * this.GRID_UNIT, // Askew in round
-        },
-        3: {
-            // Outer shape: square.
-            0: 2 * this.GRID_UNIT, // Field in square.
-            1: 2 * this.GRID_UNIT, // Hexagon in square.
-            2: 2 * this.GRID_UNIT, // Round in square.
-            3: 2 * this.GRID_UNIT, // Square in square.
-            4: 3 * this.GRID_UNIT, // Askew in square.
-        },
-        4: {
-            // Outer shape: askew.
-            0: 6 * this.GRID_UNIT, // Field in askew.
-            1: 6 * this.GRID_UNIT, // Hexagon in askew.
-            2: 6 * this.GRID_UNIT, // Round in askew.
-            3: 6 * this.GRID_UNIT, // Square in askew.
-            4: 3 * this.GRID_UNIT, // Askew in askew.
-        },
-    };
+
 
     /**
      * Map input shapes and the factor by which the padding gets increased, when the
      * block is too big, specifically used for Round and Square in askew
      */
     SHAPE_EXTRA_PADDING_FACTOR = {
-        0: 1, // Field
-        1: 1, // Hexagon
-        2: 1.6, // Round
-        3: 1.8, // Square
-        4: 1, // Askew
+        1:  {
+            4: 1.8, // Askew in hexagon.
+        },
+        2:  {
+            4: 2, // Askew in round.
+        },
+        3:  {
+            4: 2.4, // Askew in square.
+        },
+        4:  {
+            0: 1, // Field in askew.
+            1: 1, // Hexagon in askew.
+            2: 1.6, // Round in askew.
+            3: 1.8, // Square in askew.
+            4: 1, // Askew in askew.
+        },
     }
 
     BLOCK_EXTRA_SPACER_TOP_ROW_HEIGHT = {
@@ -87,6 +64,36 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
         'SpecialImportAs',
     ]
 
+    constructor() {
+        super();
+
+        this.SHAPE_IN_SHAPE_PADDING = {
+            1: {
+                // Outer shape: hexagon.
+                ...this.SHAPE_IN_SHAPE_PADDING[1],
+                4: 8 * this.GRID_UNIT, // Askew in hexagon.
+            },
+            2: {
+                // Outer shape: round.
+                ...this.SHAPE_IN_SHAPE_PADDING[2],
+                4: 5 * this.GRID_UNIT, // Askew in round
+            },
+            3: {
+                // Outer shape: square.
+                ...this.SHAPE_IN_SHAPE_PADDING[3],
+                4: 2 * this.GRID_UNIT, // Askew in square.
+            },
+            4: {
+                // Outer shape: askew.
+                0: 3 * this.GRID_UNIT, // Field in askew.
+                1: 6 * this.GRID_UNIT, // Hexagon in askew.
+                2: 4 * this.GRID_UNIT, // Round in askew.
+                3: 6 * this.GRID_UNIT, // Square in askew.
+                4: 3 * this.GRID_UNIT, // Askew in askew.
+            },
+        }
+    }
+
     init() {
         super.init();
 
@@ -99,11 +106,13 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
     }
 
     makeAskew() {
+        const width = this.NOTCH_WIDTH
+        const height = this.NOTCH_HEIGHT
         const maxWidth = this.MAX_DYNAMIC_CONNECTION_SHAPE_WIDTH
 
         function makeMainPath(height, up, right) {
-            const halfHeight = height / 3;
-            const width = halfHeight > maxWidth ? maxWidth : halfHeight;
+            const thirdHeight = height / 3;
+            const width = thirdHeight > maxWidth ? maxWidth : thirdHeight;
             const forward = up ? -1 : 1;
             const direction = right ? -1 : 1;
             const dy = (forward * height);
@@ -113,14 +122,14 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
             );
         }
 
-
+        function calculateConnectionWidth(width) {}
 
         return {
             type: this.SHAPES.ASKEW,
             isDynamic: true,
             width : (height) => {
-                const halfHeight = height / 2;
-                return halfHeight > maxWidth ? maxWidth : halfHeight;
+                const thirdHeight = height / 3;
+                return thirdHeight > maxWidth ? maxWidth / 2 : thirdHeight / 2;
             },
             height : (height) => height,
             connectionOffsetY: (connectionHeight) => connectionHeight / 2,

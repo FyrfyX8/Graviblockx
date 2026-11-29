@@ -123,21 +123,26 @@ export class SequenceConnectionChecker extends Blockly.ConnectionChecker {
 const sequenceCheck = {
     type: 'sequence_check',
     style: 'sequence_blocks',
-    message0: 'check sequence of signals\ntype:%1\nif%2 do%3',
+    message0: 'check sequence of signals\ntype: %1 next %2\nif %3 do %4',
     args0: [
         {
-            "type": "field_dropdown",
-            "name": "TYPE",
-            "options": [
+            type: 'field_dropdown',
+            name: 'TYPE',
+            options: [
                 [
-                    "break",
-                    "BREAK"
+                    'break',
+                    'BREAK'
                 ],
                 [
-                    "continue",
-                    "CONTINUE"
+                    'continue',
+                    'CONTINUE'
                 ]
             ]
+        },
+        {
+            type: 'input_value',
+            name: 'SIGNAL',
+            check: 'GTsignal'
         },
         {
             type: 'input_statement',

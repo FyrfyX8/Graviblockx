@@ -410,6 +410,23 @@ const specialCustomCode = {
     helpUrl: '',
 };
 
+const specialCustomCodeVariable = {
+    type: 'special_custom_code_variable',
+    style: "special_blocks",
+    message0: 'code variable %1',
+    args0: [
+        {
+            type: 'field_code_editor',
+            name: 'CODE',
+            width: 150,
+        },
+    ],
+    inputsInline : true,
+    output: null,
+    tooltip: '',
+    helpUrl: '',
+};
+
 
 function specialInjectDropdownHelper() {
     const options = [];
@@ -480,6 +497,7 @@ export const specialBlocks = Blockly.common.createBlockDefinitionsFromJsonArray(
     specialCustomImportsFromImport,
     specialCustomImportsAs,
     specialCustomCode,
+    specialCustomCodeVariable,
     specialInject,
     specialLog,
 ]);

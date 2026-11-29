@@ -44,14 +44,12 @@ export const generate_script = (workspace) => {
     const entrGeneratorDefinitions = Object.entries(pythonGenerator.definitions_);
     const generatorDefinitions = pythonGenerator.definitions_;
 
-    console.log(generatorDefinitions);
 
     const code_user_imports = entrGeneratorDefinitions
         .filter(([key]) => key.startsWith('import'))
         .map(([, value]) => value)
         .join('\n');
 
-    console.log(code_user_imports);
 
     // get user variables
     const code_user_variables = entrGeneratorDefinitions
@@ -66,9 +64,18 @@ export const generate_script = (workspace) => {
         .map(([, value]) => value.replace('\ndef ', '\nasync def '))
         .join('\n');
 
-    // script slit in each function
-    const code_header = `# this script has ben generated using
+    const code_dev_definitions = entrGeneratorDefinitions
+        .filter(([key]) =>
+            !key.startsWith('import') &&
+            !key.startsWith('variables') &&
+            !key.startsWith('%')
+        )
+        .map(([, value]) => value)
+        .join('\n');
 
+    // script slit in each function
+    const code_header = `# this script has been build using Graviblockx
+# you can find Graviblockx under...
 `
     // import statements
     const code_imports = `import asyncio
@@ -86,7 +93,7 @@ received_signal: tuple[int, int, int] = (gc.COLOR_RED,gc.STATUS_BRIDGE,gc.STONE_
 
 `
     // callback function for connect disconnect events
-    const code_async_disconnect_cb = `async def disconnect_callback(bridge, **kwargs) -> None:${insertCode["on_bridge_disconnect"].length > 0 ? '\n   ' + insertCode["on_bridge_disconnect"].join("\n   ") : ''}
+    const code_async_disconnect_cb = `async def disconnect_callback(bridge, **kwargs) -> None:${insertCode.on_bridge_disconnect.length > 0 ? '\n   ' + insertCode["on_bridge_disconnect"].join("\n   ") : ''}
     script_end.set()
 
 `
@@ -98,21 +105,21 @@ received_signal: tuple[int, int, int] = (gc.COLOR_RED,gc.STATUS_BRIDGE,gc.STONE_
     received_signal = tuple[int, int, int]((
         signal.get("Color"),
         signal.get("Status"),
-        signal.get("Stone")))${insertCode["on_signal_received"].length > 0 ? '\n   ' + insertCode["on_signal_received"].join("\n   ") : ''}
+        signal.get("Stone")))${insertCode.on_signal_received.length > 0 ? '\n   ' + insertCode.on_signal_received.join("\n   ") : ''}
 
 `
     // function call after connect connected to script
     const code_async_setup = `async def setup(bridge: gb.Bridge, **kwargs) -> None:
-${insertCode["on_bridge_connected"].length > 0 ? '   ' + insertCode["on_bridge_connected"].join("\n   ") : '    pass'}
+${insertCode.on_bridge_connected.length > 0 ? '   ' + insertCode.on_bridge_connected.join("\n   ") : '    pass'}
 
 `
     // function call before script stops running
     const code_async_shutdown = `async def shutdown(bridge: gb.Bridge, **kwargs) -> None:
-${insertCode["on_program_shutdown"].length > 0 ? '   ' + insertCode["on_program_shutdown"].join("\n   ") : '    pass'}
+${insertCode.on_program_shutdown.length > 0 ? '   ' + insertCode.on_program_shutdown.join("\n   ") : '    pass'}
 
 `
     // startup and connecting logic to the bridge
-    const code_async_main = `async def main() -> None:${insertCode["on_program_start"].length > 0 ? '\n   ' + insertCode["on_program_start"].join("\n   ") : ''}
+    const code_async_main = `async def main() -> None:${insertCode.on_program_start.length > 0 ? '\n   ' + insertCode.on_program_start.join("\n   ") : ''}
     logger.info("Connecting to GraviTrax Connect.")
     if not await main_bridge.connect(timeout=20, dc_callback=disconnect_callback):
         logger.error("Connecting timeout, Connect Element not found.")
@@ -127,9 +134,9 @@ ${insertCode["on_program_shutdown"].length > 0 ? '   ' + insertCode["on_program_
         logger.warning("Failed to enable notification, wont reply to incoming Power signals.")
 
     await script_end.wait()
-
+    await shutdown()
 `
-    // start of script, used so these scripts can be used for the GraviHub
+    // start of script, used so these scripts can be run directly
     const code_start = `if __name__ == "__main__":
     try:
         logger.disabled = False
@@ -137,10 +144,12 @@ ${insertCode["on_program_shutdown"].length > 0 ? '   ' + insertCode["on_program_
     except KeyboardInterrupt:
         logger.warning("Interrupted by user.")`
 
-    return code_imports +
+    return code_header +
+        code_imports +
         (code_user_imports ? code_user_imports + '\n\n' : '') +
         code_program_variables +
         (code_user_variables ? code_user_variables + '\n\n' : '') +
+        (code_dev_definitions ? code_dev_definitions + '\n\n' : '') +
         code_event_functions +
         (code_user_functions ? code_user_functions + '\n' : '') +
         code_async_disconnect_cb +

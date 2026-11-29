@@ -17,7 +17,7 @@ const eventOnReceivedPowerSignal = {
 };
 
 const eventReceivedPowerSignal = {
-    type: 'event_signal_received_power_signal',
+    type: 'signal_received_power_signal',
     style: "event_blocks",
     message0: 'received signal',
     output: "GTsignal",

@@ -12,10 +12,12 @@ const MIN_EDITOR_HEIGHT = 50;
 
 
 class FieldCodeEditor extends Blockly.Field {
-    constructor(value, validator) {
+    constructor(value, validator, width = EDITOR_WIDTH) {
         super(value, validator);
 
         this.SERIALIZABLE = true;
+
+        this.editorWidth = width;
         this.foreignObject = null;
         this.editor = null;
         this.container = null;
@@ -25,7 +27,7 @@ class FieldCodeEditor extends Blockly.Field {
         const value = Blockly.utils.parsing.replaceMessageReferences(
             options['value'],
         );
-        return new FieldCodeEditor(value);
+        return new FieldCodeEditor(value, null, options['width']);
     }
 
     initView() {
@@ -34,7 +36,7 @@ class FieldCodeEditor extends Blockly.Field {
             'foreignObject'
         )
 
-        this.foreignObject.setAttribute('width', EDITOR_WIDTH);
+        this.foreignObject.setAttribute('width', this.editorWidth);
         this.foreignObject.setAttribute('height', MIN_EDITOR_HEIGHT);
         this.foreignObject.setAttribute('y', 6);
         this.foreignObject.setAttribute('x', -1);
@@ -96,7 +98,7 @@ class FieldCodeEditor extends Blockly.Field {
 
     updateSize_(margin = 0) {
         // console.log('w:', width, 'h:', height);
-        const width = EDITOR_WIDTH
+        const width = this.editorWidth
         const height = this.getEditorSize_();
 
         this.foreignObject.setAttribute('width', `${width}`);
@@ -115,7 +117,7 @@ class FieldCodeEditor extends Blockly.Field {
     render_() {
         const height = this.getEditorSize_();
         this.updateEditorColors_();
-        this.updateSize_(EDITOR_WIDTH, height);
+        this.updateSize_(this.editorWidth, height);
     }
 }
 

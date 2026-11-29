@@ -5,17 +5,20 @@
  */
 
 import './events';
+import './signals'
+import './sequence'
+import './controls'
 import {Order, pythonGenerator} from 'blockly/python';
 
 export const insertCode = {
-    'on_bridge_disconnect' : [],
-    'on_signal_received': [],
-    'on_bridge_connected': [],
-    'on_program_shutdown': [],
-    'on_program_start': [],
-    'at_import': [],
-    'at_custom_import' : [],
-    'at_variable_declaration': [],
+    on_bridge_disconnect : [],
+    on_signal_received: [],
+    on_bridge_connected: [],
+    on_program_shutdown: [],
+    on_program_start: [],
+    at_import: [],
+    at_custom_import : [],
+    at_variable_declaration: [],
 };
 
 const RESERVED_WORDS = [

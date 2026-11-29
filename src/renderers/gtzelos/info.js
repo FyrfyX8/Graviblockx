@@ -15,6 +15,8 @@ export class RenderInfo extends Blockly.zelos.RenderInfo {
     hasFlowConnection;
     hasExternalOutput;
 
+    lastInputNegativeSpacing = 0;
+
     BaseRenderInfo;
 
     constructor(renderer, block) {
@@ -66,9 +68,33 @@ export class RenderInfo extends Blockly.zelos.RenderInfo {
         return super.shouldStartNewRow_(currInput, prevInput);
     }
 
+    getInRowSpacing_(prev, next) {
+        const constants = this.constants_;
+        for (const elem of [prev, next]) {
+            if (!elem) continue;
+
+            if (!Types.isInlineInput(elem)) continue;
+
+            const connectedBlock = elem.connectedBlock;
+
+            const innerShape = connectedBlock
+                ? connectedBlock.pathObject?.outputShapeType
+                : elem.shape?.type;
+
+            if (innerShape === constants.SHAPES.ASKEW) {
+                const connectedBlockHeight = connectedBlock?.height ?? 0;
+                const spacing = Math.max(Math.min(connectedBlockHeight / 5, 120), 10);
+                return spacing;
+            }
+        }
+        return super.getInRowSpacing_(prev, next);
+    }
+
     getNegativeSpacing_(elem) {
 
-        if (!elem || !this.outputConnection || this.hasExternalOutput) return 0;
+        if (!elem || !this.outputConnection || this.hasExternalOutput) {
+            return 0;
+        }
 
         const connectionHeight = this.outputConnection.height;
         const connectionWidth = this.outputConnection.width;
@@ -76,7 +102,7 @@ export class RenderInfo extends Blockly.zelos.RenderInfo {
         const constants = this.constants_
 
         // if type is field
-        if ((elem.type & Types.FIELD) >= 1) {
+        if (Types.isField(elem)) {
             if (
                 outerShape === constants.SHAPES.ASKEW) {
 
@@ -92,28 +118,36 @@ export class RenderInfo extends Blockly.zelos.RenderInfo {
         }
 
         // if type is inlineInputs
-        if ((elem.type & Types.INLINE_INPUT) >= 1) {
+        if (Types.isInlineInput(elem)) {
              const connectedBlock = elem.connectedBlock;
              const innerShape = connectedBlock
                  ? connectedBlock.pathObject.outputShapeType
                  : elem.shape.type;
 
-             if (
-                 outerShape === constants.SHAPES.ASKEW) {
+             if (outerShape === constants.SHAPES.ASKEW || innerShape === constants.SHAPES.ASKEW) {
 
                  const height = connectionHeight;
                  const factor = height < 60 ? 1 : Math.min(1.3, height / 100);
-                 const extraPadding = height < 60 ? 1 : constants.SHAPE_EXTRA_PADDING_FACTOR[innerShape];
+                 const extraPadding = height < 60 ? 1 : constants.SHAPE_EXTRA_PADDING_FACTOR[outerShape][innerShape];
 
-                 return (
+                 const calculated = (
                      connectionWidth -
                      constants.SHAPE_IN_SHAPE_PADDING[outerShape][innerShape] *
                      factor *
                      extraPadding
                  );
+
+                 this.lastInputNegativeSpacing = calculated;
+
+                 return calculated;
              }
         }
-        return super.getNegativeSpacing_(elem);
+        const superResult = super.getNegativeSpacing_(elem);
+
+        if (Types.isInlineInput(elem)) {
+            return (superResult < this.lastInputNegativeSpacing)? superResult : this.lastInputNegativeSpacing;
+        }
+        return superResult;
     }
 
     getSpacerRowHeight_(prev, next) {
@@ -133,10 +167,7 @@ export class RenderInfo extends Blockly.zelos.RenderInfo {
     }
 
     finalize_() {
+        this.lastInputNegativeSpacing = 0;
         super.finalize_();
-
-        if (this.block_.type === 'special_custom_imports_import') {
-            console.log(this.block_.height)
-        }
     }
 }

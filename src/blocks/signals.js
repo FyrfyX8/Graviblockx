@@ -24,6 +24,24 @@ const signalSend = {
     helpUrl: '',
 }
 
+const signalSendFull = {
+    type: 'signal_send_full',
+    style: "signal_blocks",
+    message0: 'repeat signal %1',
+    args0: [
+        {
+            type: 'input_value',
+            name: 'SIGNAL',
+            check: 'GTsignal',
+        },
+    ],
+    inputsInline : true,
+    previousStatement: null,
+    nextStatement: null,
+    tooltip: '',
+    helpUrl: '',
+}
+
 const signalActivateConnectMode = {
     type: 'signal_activate_connect_mode',
     style: "signal_blocks",
@@ -370,7 +388,7 @@ const signalSpecialColorDetector = {
     args0: [
         {
             type: 'field_dropdown',
-            name: 'COLOR',
+            name: 'MARBLE',
             options: [
                 [
                     'red',
@@ -497,25 +515,10 @@ const signalStoneOfSignal = {
     helpUrl: '',
 }
 
-const signalTest = {
-    type: 'signal_test',
-    style: "signal_blocks",
-    message0: 'Test Signal %1',
-    args0: [
-        {
-            type: 'input_value',
-            name: 'DUMMY',
-            check: null,
-        },
-    ],
-    output: "GTsignal",
-    tooltip: '',
-    helpUrl: '',
-}
-
 
 export const signalBlocks = Blockly.common.createBlockDefinitionsFromJsonArray([
     signalSend,
+    signalSendFull,
     signalActivateConnectMode,
     signalDeactivateConnectMode,
     signalFullSignal,
@@ -533,5 +536,4 @@ export const signalBlocks = Blockly.common.createBlockDefinitionsFromJsonArray([
     signalColorOfSignal,
     signalStatusOfSignal,
     signalStoneOfSignal,
-    signalTest
 ]);

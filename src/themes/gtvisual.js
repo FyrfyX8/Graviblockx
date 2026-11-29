@@ -1,7 +1,14 @@
 import * as Blockly from 'blockly';
 
-export const gtvisual = Blockly.Theme.defineTheme('customTheme', {
+export const gtvisual = Blockly.Theme.defineTheme('gtvisual', {
     base: Blockly.Themes.Zelos,
+
+    componentStyles: {
+        workspaceBackgroundColour: '#ffffff',
+        toolboxBackgroundColour: '#c3c3c3',
+        flyoutBackgroundColour: '#eaeaea',
+        gridColour: '#46505e',
+    },
 
     categoryStyles: {
         logic_category: {
@@ -104,4 +111,34 @@ export const gtvisual = Blockly.Theme.defineTheme('customTheme', {
             colourTertiary: '#991394',
         }
     }
+});
+
+export const gtvisualDarkMode = Blockly.Theme.defineTheme('gtvisualDarkMode', {
+    base: gtvisual,
+
+    componentStyles: {
+        workspaceBackgroundColour: '#323232',
+        toolboxBackgroundColour: '#2c2c2c',
+        toolboxForegroundColour: '#ffffff',
+        flyoutBackgroundColour: '#424242',
+        flyoutForegroundColour: '#9b9bc8',
+        scrollbarColour: '#656565',
+        insertionMarkerColour: '#656565',
+        cursorMarkerColour: '#656565',
+        gridColour: '#a6a6a6',
+    },
+
+    categoryStyles: {
+        special_category: {
+            colour: '#818181'
+        },
+    },
+
+    blockStyles: {
+        special_blocks: {
+            colourPrimary: '#818181',
+            colourSecondary: '#b3b3b3',
+            colourTertiary: '#676767',
+        },
+    },
 });

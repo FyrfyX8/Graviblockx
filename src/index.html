@@ -5,12 +5,43 @@
     <title>Graviblockx</title>
   </head>
   <body>
-    <div id="pageContainer">
-      <div id="outputPane">
-        <pre id="generatedCode"><code></code></pre>
-        <div id="output"></div>
+    <nav>
+      <ul>
+        <li><a href="#">Settings</a>
+          <ul class="dropdown">
+            <li><a href="#">Theme</a>
+              <ul class="sidemenu">
+                <li><a href="#">Default</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li><a href="#">File</a>
+          <ul class="dropdown">
+            <li><a href="#">New</a></li>
+            <li><a href="#">Open</a></li>
+            <li><a href="#">Save</a></li>
+            <li><a href="#">Save as</a></li>
+            <li><a href="#">Export</a></li>
+          </ul>
+        </li>
+        <li><a href="#">Help</a>
+          <ul class="dropdown">
+            <li><a href="https://github.com/FyrfyX8/Graviblockx/issues/new">Report a Bug</a></li>
+            <li><a href="https://github.com/FyrfyX8/Graviblockx">GitHub</a></li>
+            <li><a href="#">About</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+    <div id="editorContainer">
+      <div id="editorDiv"></div>
+      <div id="codeSidebarContainer">
+        <div id="codeSidebarBar"></div>
+        <div id="codeSidebarContent">
+          <div id="codeViewerDiv"></div>
+        </div>
       </div>
-      <div id="blocklyDiv"></div>
       </div>
     </div>
   </body>

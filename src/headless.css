@@ -1,0 +1,14 @@
+@import "common.css";
+
+body {
+  margin: 0;
+  max-width: 100vw;
+}
+
+#editorDiv {
+  display: flex;
+  width: 100%;
+  max-width: 100vw;
+  height: 100vh;
+}
+
