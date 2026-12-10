@@ -1,26 +1,42 @@
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
-
+const CopyWebpackPlugin = require('copy-webpack-plugin')
+const webpack = require('webpack');
 // Base config that applies to either development or production mode.
 const config = {
-  entry: './src/index.js',
+  entry: {
+    index: './src/index.js',
+  },
   output: {
     // Compile the source files into a bundle.
-    filename: 'bundle.js',
+    filename: '[name].bundle.js',
     path: path.resolve(__dirname, 'dist'),
     clean: true,
   },
-  resolve: {
-    alias: {
-      'blockly-types': path.resolve(
-          __dirname,
-          'node_modules/blockly/core/renderers/measurables/types.js'
-      )
-    }
-  },
   // Enable webpack-dev-server to get hot refresh of the app.
   devServer: {
-    static: './build',
+    static: [
+      {
+        directory: path.resolve(__dirname, 'build'),
+      },
+      {
+        directory: path.resolve(
+            __dirname,
+            'node_modules/monaco-editor'
+        ),
+        publicPath: '/node_modules/monaco-editor/',
+      },
+      {
+        directory: path.resolve(
+            __dirname,
+            'node_modules/monaco-editor'
+        ),
+        publicPath: '/node_modules/@blockly/dev-tools/node_modules/monaco-editor/',
+      },
+      {
+        directory: path.join(__dirname, 'public'),
+      },
+    ],
   },
   module: {
     rules: [
@@ -38,11 +54,24 @@ const config = {
     new HtmlWebpackPlugin({
       template: 'src/index.html',
     }),
+    new webpack.ProvidePlugin({
+      process: 'process/browser.js'
+    }),
+    new CopyWebpackPlugin({
+      patterns: [
+        {
+          from: path.resolve(__dirname, 'src/images'),
+          to: 'images',
+        },
+      ],
+    }),
   ],
 };
 
 module.exports = (env, argv) => {
+
   if (argv.mode === 'development') {
+
     // Set the output path to the `build` directory
     // so we don't clobber production builds.
     config.output.path = path.resolve(__dirname, 'build');
@@ -57,6 +86,7 @@ module.exports = (env, argv) => {
       test: /(blockly[/\\].*\.js)$/,
       use: [require.resolve('source-map-loader')],
       enforce: 'pre',
+
     });
 
     // Ignore spurious warnings from source-map-loader

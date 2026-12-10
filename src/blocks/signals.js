@@ -24,17 +24,28 @@ const signalSend = {
     helpUrl: '',
 }
 
-const signalActivateConnectMode = {
-    type: 'signal_activate_connect_mode',
+const signalSendFull = {
+    type: 'signal_send_full',
     style: "signal_blocks",
-    message0: 'activate Connect mode %1',
+    message0: 'repeat signal %1',
     args0: [
         {
-            type: 'input_dummy',
-            name: 'DUMMY',
+            type: 'input_value',
+            name: 'SIGNAL',
+            check: 'GTsignal',
         },
     ],
     inputsInline : true,
+    previousStatement: null,
+    nextStatement: null,
+    tooltip: '',
+    helpUrl: '',
+}
+
+const signalActivateConnectMode = {
+    type: 'signal_activate_connect_mode',
+    style: "signal_blocks",
+    message0: 'activate Connect mode',
     previousStatement: null,
     nextStatement: null,
     tooltip: '',
@@ -44,24 +55,17 @@ const signalActivateConnectMode = {
 const signalDeactivateConnectMode = {
     type: 'signal_deactivate_connect_mode',
     style: "signal_blocks",
-    message0: 'deactivate Connect mode %1',
-    args0: [
-        {
-            type: 'input_dummy',
-            name: 'DUMMY',
-        },
-    ],
-    inputsInline : true,
+    message0: 'deactivate Connect mode',
     previousStatement: null,
     nextStatement: null,
     tooltip: '',
     helpUrl: '',
 }
 
-const signalSignal = {
-    type: 'signal_signal',
+const signalFullSignal = {
+    type: 'signal_full_signal',
     style: "signal_blocks",
-    message0: 'signal color: %1 receiver: %2 sender: %3',
+    message0: 'signal color %1 receiver %2 sender %3',
     args0: [
         {
             type: 'input_value',
@@ -86,10 +90,55 @@ const signalSignal = {
     helpUrl: '',
 };
 
+const signalReceiverSignal = {
+    type: 'signal_receiver_signal',
+    style: "signal_blocks",
+    message0: 'receiving signal color %1 sender %2',
+    args0: [
+        {
+            type: 'input_value',
+            name: 'COLOR',
+            check: 'Number',
+        },
+        {
+            type: 'input_value',
+            name: 'STONE',
+            check: 'Number',
+
+        },
+    ],
+    inputsInline : true,
+    output: "GTsignal",
+    tooltip: '',
+    helpUrl: '',
+};
+
+const signalSenderSignal = {
+    type: 'signal_sender_signal',
+    style: "signal_blocks",
+    message0: 'sending signal color %1 receiver %2',
+    args0: [
+        {
+            type: 'input_value',
+            name: 'COLOR',
+            check: 'Number',
+        },
+        {
+            type: 'input_value',
+            name: 'STATUS',
+            check: 'Number',
+        },
+    ],
+    inputsInline : true,
+    output: "GTsignal",
+    tooltip: '',
+    helpUrl: '',
+};
+
 const signalNumberSignalColor = {
     type: 'signal_number_color',
     style: "signal_blocks",
-    message0: 'color: %1',
+    message0: 'color %1',
     args0: [
         {
             type: 'field_dropdown',
@@ -119,7 +168,7 @@ const signalNumberSignalColor = {
 const signalNumberSignalStatus = {
     type: 'signal_number_status',
     style: "signal_blocks",
-    message0: 'receiver: %1',
+    message0: 'receiver %1',
     args0: [
         {
             type: 'field_dropdown',
@@ -165,7 +214,7 @@ const signalNumberSignalStatus = {
 const signalNumberSignalStone = {
     type: 'signal_number_stone',
     style: "signal_blocks",
-    message0: 'sender: %1',
+    message0: 'sender %1',
     args0: [
         {
             type: 'field_dropdown',
@@ -325,7 +374,7 @@ const signalSpecialColorDetector = {
     args0: [
         {
             type: 'field_dropdown',
-            name: 'COLOR',
+            name: 'MARBLE',
             options: [
                 [
                     'red',
@@ -358,7 +407,7 @@ const signalSpecialColorDetector = {
 const signalSpecialElectricCannon = {
     type: 'signal_special_electric_cannon',
     style: "signal_blocks",
-    message0: 'Electric Cannon %1',
+    message0: 'Electric Cannon %1 color %2',
     args0: [
         {
             type: 'field_dropdown',
@@ -374,6 +423,11 @@ const signalSpecialElectricCannon = {
                 ],
             ]
         },
+        {
+            type: 'input_value',
+            name: 'COLOR',
+            check: 'Number',
+        },
     ],
     output: "GTsignal",
     tooltip: '',
@@ -383,11 +437,12 @@ const signalSpecialElectricCannon = {
 const signalSpecialDomeStarter = {
     type: 'signal_special_dome_starter',
     style: "signal_blocks",
-    message0: 'Dome Starter pressed %1',
+    message0: 'Dome Starter pressed. color %1',
     args0: [
         {
-            type: 'input_dummy',
-            name: 'DUMMY',
+            type: 'input_value',
+            name: 'COLOR',
+            check: 'Number',
         },
     ],
     output: "GTsignal",
@@ -446,28 +501,15 @@ const signalStoneOfSignal = {
     helpUrl: '',
 }
 
-const signalTest = {
-    type: 'signal_test',
-    style: "signal_blocks",
-    message0: 'Test Signal %1',
-    args0: [
-        {
-            type: 'input_value',
-            name: 'DUMMY',
-            check: null,
-        },
-    ],
-    output: "GTsignal",
-    tooltip: '',
-    helpUrl: '',
-}
-
 
 export const signalBlocks = Blockly.common.createBlockDefinitionsFromJsonArray([
     signalSend,
+    signalSendFull,
     signalActivateConnectMode,
     signalDeactivateConnectMode,
-    signalSignal,
+    signalFullSignal,
+    signalReceiverSignal,
+    signalSenderSignal,
     signalNumberSignalColor,
     signalNumberSignalStatus,
     signalNumberSignalStone,
@@ -480,5 +522,4 @@ export const signalBlocks = Blockly.common.createBlockDefinitionsFromJsonArray([
     signalColorOfSignal,
     signalStatusOfSignal,
     signalStoneOfSignal,
-    signalTest
 ]);

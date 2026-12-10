@@ -1,12 +1,25 @@
 import * as Blockly from 'blockly';
 import {FlowHandle} from "../../input/flow_handle";
 import {FlowHandleMeasurable} from "./measurables/flow_handle";
+import {ExternalValueInput} from './measurables/externalValueInput';
+import {logException} from "@codemirror/view";
+
+const svgPaths = Blockly.utils.svgPaths
+
+class BaseDrawer extends Blockly.blockRendering.Drawer {}
 
 export class Drawer extends Blockly.zelos.Drawer {
-    drawOutline_() {
-        if (this.info_.hasFlowConnection) {
 
-            console.log("draw flow connection")
+    BaseDrawer;
+
+    constructor(block, info) {
+        super(block, info);
+
+        this.BaseDrawer = new BaseDrawer(block, info);
+    }
+
+    drawOutline_() {
+        if (this.info_.customDraw) {
 
             this.drawTop_();
 
@@ -29,8 +42,10 @@ export class Drawer extends Blockly.zelos.Drawer {
                     this.drawRightSideRow_(row);
                 }
             }
+
             this.drawBottom_();
             this.drawLeft_();
+
         } else {
             super.drawOutline_();
         }
@@ -41,7 +56,24 @@ export class Drawer extends Blockly.zelos.Drawer {
             return Blockly.blockRendering.Drawer.prototype
                 .drawConnectionHighlightPath.call(this, measurable);
         }
+        if (measurable instanceof ExternalValueInput) {
+            return Blockly.blockRendering.Drawer.prototype
+                .drawConnectionHighlightPath.call(this, measurable);
+        }
         return super.drawConnectionHighlightPath(measurable);
+    }
+
+    positionExternalValueConnection_(row) {
+        super.positionExternalValueConnection_(row);
+        const input = row.getLastInput();
+        const firstContentRow = this.info_.rows.find(
+            row =>
+                (row instanceof Blockly.blockRendering.InputRow)
+        );
+        if (input && input.connectionModel && row === firstContentRow) {
+            const offset = input.connectionModel.getOffsetInBlock();
+            input.connectionModel.setOffsetInBlock(offset.x, offset.y + 4)
+        }
     }
 
     drawFlowConnection_(row, previousRow, nextRow) {

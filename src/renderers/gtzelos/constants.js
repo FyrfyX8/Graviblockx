@@ -1,7 +1,9 @@
 import * as Blockly from 'blockly';
 import {ConnectionType} from "blockly";
-import {FlowHandleMeasurable} from "./measurables/flow_handle";
 import {FlowHandle} from "../../input/flow_handle";
+
+
+const svgPaths = Blockly.utils.svgPaths
 
 export class ConstantProvider extends Blockly.zelos.ConstantProvider {
 
@@ -13,7 +15,8 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
         PUZZLE: 5,
         NOTCH: 6,
         ARROW: 7,
-        SEMICIRCLE: 8,
+        POINTER: 8,
+        SEMICIRCLE: 9,
     }
 
     /**
@@ -23,67 +26,103 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
      * shape on its left or right edge, the block elements are aligned such that
      * the padding specified is reached.
      */
-    SHAPE_IN_SHAPE_PADDING = {
-        1: {
-            // Outer shape: hexagon.
-            0: 5 * this.GRID_UNIT, // Field in hexagon.
-            1: 2 * this.GRID_UNIT, // Hexagon in hexagon.
-            2: 5 * this.GRID_UNIT, // Round in hexagon.
-            3: 5 * this.GRID_UNIT, // Square in hexagon.
-            4: 3 * this.GRID_UNIT, // Askew in hexagon.
-        },
-        2: {
-            // Outer shape: round.
-            0: 3 * this.GRID_UNIT, // Field in round.
-            1: 3 * this.GRID_UNIT, // Hexagon in round.
-            2: 1 * this.GRID_UNIT, // Round in round.
-            3: 4 * this.GRID_UNIT, // Square in round.
-            4: 3 * this.GRID_UNIT, // Askew in round
-        },
-        3: {
-            // Outer shape: square.
-            0: 2 * this.GRID_UNIT, // Field in square.
-            1: 2 * this.GRID_UNIT, // Hexagon in square.
-            2: 2 * this.GRID_UNIT, // Round in square.
-            3: 2 * this.GRID_UNIT, // Square in square.
-            4: 3 * this.GRID_UNIT, // Askew in square.
-        },
-        4: {
-            // Outer shape: askew.
-            0: 6 * this.GRID_UNIT, // Field in askew.
-            1: 6 * this.GRID_UNIT, // Hexagon in askew.
-            2: 6 * this.GRID_UNIT, // Round in askew.
-            3: 6 * this.GRID_UNIT, // Square in askew.
-            4: 3 * this.GRID_UNIT, // Askew in askew.
-        },
-    };
+
 
     /**
      * Map input shapes and the factor by which the padding gets increased, when the
      * block is too big, specifically used for Round and Square in askew
      */
     SHAPE_EXTRA_PADDING_FACTOR = {
-        0: 1, // Field
-        1: 1, // Hexagon
-        2: 1.6, // Round
-        3: 1.8, // Square
-        4: 1, // Askew
+        1:  {
+            4: 1, // Askew in hexagon.
+        },
+        2:  {
+            4: 1.4, // Askew in round.
+        },
+        3:  {
+            4: 1, // Askew in square.
+        },
+        4:  {
+            0: 1, // Field in askew.
+            1: 1, // Hexagon in askew.
+            2: 1.6, // Round in askew.
+            3: 1.8, // Square in askew.
+            4: 1, // Askew in askew.
+        },
+    }
+
+    BLOCK_EXTRA_SPACER_TOP_ROW_HEIGHT = {
+        'special_custom_imports_as' : 4,
+        'controls_match_if' : 4,
+    }
+
+    BLOCK_EXTRA_SPACER_BOTTOM_ROW_HEIGHT = {
+        'special_custom_imports_as' : 4,
+        'controls_match_if' : 4,
+    }
+
+    BLOCK_MIN_WIDTH = {
+        'controls_match_match' : 70,
+        'controls_match_case' : 70,
+        'controls_match_if' : 42,
+        'sequence_check_if' : 60,
+        'sequence_check_else' : 60,
+        'special_custom_imports_import' : 120,
+        'special_custom_imports_as' : 40,
+    }
+
+    ALLOWED_CHECKS_EXTERNAL_INPUT_SHAPES = [
+        'SpecialImportAs',
+        'ControlsMatchIf',
+    ]
+
+    constructor() {
+        super();
+
+        this.SHAPE_IN_SHAPE_PADDING = {
+            1: {
+                // Outer shape: hexagon.
+                ...this.SHAPE_IN_SHAPE_PADDING[1],
+                4: 6 * this.GRID_UNIT, // Askew in hexagon.
+            },
+            2: {
+                // Outer shape: round.
+                ...this.SHAPE_IN_SHAPE_PADDING[2],
+                4: 4 * this.GRID_UNIT, // Askew in round
+            },
+            3: {
+                // Outer shape: square.
+                ...this.SHAPE_IN_SHAPE_PADDING[3],
+                4: 1 * this.GRID_UNIT, // Askew in square.
+            },
+            4: {
+                // Outer shape: askew.
+                0: 3 * this.GRID_UNIT, // Field in askew.
+                1: 6 * this.GRID_UNIT, // Hexagon in askew.
+                2: 4 * this.GRID_UNIT, // Round in askew.
+                3: 3 * this.GRID_UNIT, // Square in askew.
+                4: 3 * this.GRID_UNIT, // Askew in askew.
+            },
+        }
     }
 
     init() {
         super.init();
 
+        this.TAB_OFFSET_FROM_TOP = 12
+
         this.ASKEW = this.makeAskew()
         this.ARROW = this.makeArrow();
         this.SEMICIRCLE = this.makeSemicircle()
+        this.POINTER = this.makePointer()
     }
 
     makeAskew() {
         const maxWidth = this.MAX_DYNAMIC_CONNECTION_SHAPE_WIDTH
 
         function makeMainPath(height, up, right) {
-            const halfHeight = height / 3;
-            const width = halfHeight > maxWidth ? maxWidth : halfHeight;
+            const thirdHeight = height / 3;
+            const width = thirdHeight > maxWidth ? maxWidth : thirdHeight;
             const forward = up ? -1 : 1;
             const direction = right ? -1 : 1;
             const dy = (forward * height);
@@ -93,14 +132,12 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
             );
         }
 
-
-
         return {
             type: this.SHAPES.ASKEW,
             isDynamic: true,
             width : (height) => {
-                const halfHeight = height / 2;
-                return halfHeight > maxWidth ? maxWidth : halfHeight;
+                const thirdHeight = height / 3;
+                return thirdHeight > maxWidth ? maxWidth / 2 : thirdHeight / 2;
             },
             height : (height) => height,
             connectionOffsetY: (connectionHeight) => connectionHeight / 2,
@@ -116,50 +153,71 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
         const width = this.NOTCH_WIDTH;
         const height = this.NOTCH_HEIGHT;
 
-        const curveWidth = width / 5;
-        const middleCurveWidth = curveWidth / 2;
+        const ratio = 8.5;
+        const total = 10;
 
-        const halfHeight = height / 2;
-        const quarterHeight = halfHeight / 2;
+        const slopeWidth = width / total * ratio;
+        const wallWidth = width - slopeWidth;
+
+        const curveRadius = wallWidth / 2;
+        const slopeCurveRadius = curveRadius * 5;
+        const wallMiddleHeight = height - 2 * curveRadius;
+
+        const slopeCurveCenterVerticalDistance = height - 2 * slopeCurveRadius;
+        const slopeCurveCenterDirectDistance = Math.sqrt(slopeCurveCenterVerticalDistance ** 2 + slopeWidth ** 2);
+        const slopeAngle = Math.atan2(slopeCurveCenterVerticalDistance, slopeWidth) +
+            Math.asin((2 * slopeCurveRadius) / slopeCurveCenterDirectDistance);
+
+        const slopeCurveWidth = slopeCurveRadius * Math.sin(slopeAngle);
+        const slopeCurveHeight = slopeCurveRadius * (1 - Math.cos(slopeAngle));
+        const slopeMiddleWidth = slopeWidth - 2 * slopeCurveWidth;
+        const slopeMiddleHeight = height - 2 * slopeCurveHeight;
 
         /**
-         * Make the main path for the notch.
+         * Make the main path for the arrow.
          *
-         * @param dir Direction multiplier to apply to horizontal offsets along the
+         * @param right Direction multiplier to apply to horizontal offsets along the
          *     path. Either 1 or -1.
-         * @returns A path fragment describing a notch.
+         * @param mirrored Defaults to false, set true to get this shape horizontally
+         *     mirrored
+         * @returns A path fragment describing arrow.
          */
-        function nmakeMainPath(dir) {
-            return (
-                Blockly.utils.svgPaths.lineOnAxis('h', dir * width)
-            );
-        }
-        function makeMainPath(dir) {
-            return (
-                Blockly.utils.svgPaths.curve('c', [
-                    Blockly.utils.svgPaths.point((dir * curveWidth) / 2 , 0),
-                    Blockly.utils.svgPaths.point((dir * curveWidth * 3) / 4, quarterHeight / 2),
-                    Blockly.utils.svgPaths.point(dir * curveWidth, quarterHeight),
+        function makeMainPath(right, mirrored = false) {
+            const dir = right ? -1 : 1;
+            const flip = mirrored ? -1 : 1;
+
+            const path = [
+                svgPaths.curve('c',  [
+                    svgPaths.point((dir * curveRadius) / 2 , 0),
+                    svgPaths.point((dir * curveRadius), dir * flip * curveRadius / 2),
+                    svgPaths.point(dir * curveRadius, dir * flip * curveRadius),
                 ]) +
-                Blockly.utils.svgPaths.line([Blockly.utils.svgPaths.point(dir * curveWidth, halfHeight)]) +
-                Blockly.utils.svgPaths.curve('c', [
-                    Blockly.utils.svgPaths.point((dir * curveWidth) / 4, quarterHeight / 2),
-                    Blockly.utils.svgPaths.point((dir * curveWidth) / 2, quarterHeight),
-                    Blockly.utils.svgPaths.point(dir * curveWidth, 0),
+                svgPaths.lineOnAxis("v", dir * flip * wallMiddleHeight) +
+                svgPaths.curve('c',  [
+                    svgPaths.point(0, dir * flip * curveRadius / 2),
+                    svgPaths.point(dir * curveRadius / 2, dir * flip * curveRadius),
+                    svgPaths.point(dir * curveRadius, dir * flip * curveRadius),
+                ]),
+                svgPaths.curve('c',  [
+                    svgPaths.point((dir * slopeCurveWidth) / 2 , 0),
+                    svgPaths.point(dir * slopeCurveWidth * 3 / 4, -dir * flip * slopeCurveHeight / 2),
+                    svgPaths.point(dir * slopeCurveWidth, -dir * flip * slopeCurveHeight),
                 ]) +
-                Blockly.utils.svgPaths.line([Blockly.utils.svgPaths.point(dir * curveWidth, -halfHeight)]) +
-                Blockly.utils.svgPaths.curve('c', [
-                    Blockly.utils.svgPaths.point((dir * curveWidth) / 4, -(quarterHeight / 2)),
-                    Blockly.utils.svgPaths.point((dir * curveWidth) / 2, -quarterHeight),
-                    Blockly.utils.svgPaths.point(dir * curveWidth, -quarterHeight),
-                ])
-            );
+                svgPaths.line([svgPaths.point(dir * slopeMiddleWidth, -dir * flip * slopeMiddleHeight)]) +
+                svgPaths.curve('c',  [
+                    svgPaths.point(dir * slopeCurveWidth / 4, -dir * flip * slopeCurveHeight / 2),
+                    svgPaths.point(dir * slopeCurveWidth / 2, -dir * flip * slopeCurveHeight),
+                    svgPaths.point(dir * slopeCurveWidth, -dir * flip * slopeCurveHeight),
+                ]),
+            ];
+            if (dir * flip === 1) return path.join();
+            if (dir * flip === -1) return path.reverse().join();
         }
 
 
 
-        const pathLeft = makeMainPath(1);
-        const pathRight = makeMainPath(-1);
+        const pathLeft = makeMainPath(false);
+        const pathRight = makeMainPath(true);
 
         return {
             type: this.SHAPES.NOTCH,
@@ -167,6 +225,57 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
             height,
             pathLeft,
             pathRight,
+        };
+    }
+
+    makePointer() {
+        const height = this.TAB_HEIGHT
+        const width = this.TAB_WIDTH
+
+        const curveHeight = height / 5;
+
+        const halfWidth = width / 2;
+        const quarterWidth = halfWidth / 2;
+
+        /**
+         * Make the main path for the pointer
+         *
+         * @param up True if the path should be drawn from bottom to top, false
+         *     otherwise.
+         * @returns A path fragment describing a puzzle tab.
+         */
+        function makeMainPath(up) {
+            const dir= up ? -1 : 1;
+            return (
+                Blockly.utils.svgPaths.curve('c', [
+                    Blockly.utils.svgPaths.point(0,(dir * curveHeight) / 2),
+                    Blockly.utils.svgPaths.point(-quarterWidth / 2,(dir * curveHeight * 3) / 4),
+                    Blockly.utils.svgPaths.point(-quarterWidth,dir * curveHeight),
+                ]) +
+                Blockly.utils.svgPaths.line([Blockly.utils.svgPaths.point(-halfWidth, dir * curveHeight)]) +
+                Blockly.utils.svgPaths.curve('c', [
+                    Blockly.utils.svgPaths.point(-quarterWidth / 2,(dir * curveHeight) / 4),
+                    Blockly.utils.svgPaths.point(-quarterWidth, (dir * curveHeight) / 2),
+                    Blockly.utils.svgPaths.point(0,dir * curveHeight),
+                ]) +
+                Blockly.utils.svgPaths.line([Blockly.utils.svgPaths.point(halfWidth,dir * curveHeight)]) +
+                Blockly.utils.svgPaths.curve('c', [
+                    Blockly.utils.svgPaths.point((quarterWidth / 2),(dir * curveHeight) / 4),
+                    Blockly.utils.svgPaths.point(quarterWidth,(dir * curveHeight) / 2),
+                    Blockly.utils.svgPaths.point(quarterWidth, dir * curveHeight),
+                ])
+            );
+        }
+
+        const pathUp = makeMainPath(true);
+        const pathDown = makeMainPath(false);
+
+        return {
+            type: this.SHAPES.PUZZLE,
+            width,
+            height,
+            pathDown,
+            pathUp,
         };
     }
 
@@ -212,8 +321,10 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
                     return this.ASKEW;
                 }
 
-                if (checks?.includes('Array')) {
-                    return this.SQUARED;
+                if (checks?.some(value =>
+                    this.ALLOWED_CHECKS_EXTERNAL_INPUT_SHAPES.includes(value)
+                )) {
+                    return this.POINTER;
                 }
 
                 return super.shapeFor(connection);

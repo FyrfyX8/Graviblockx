@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 1000 1000" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;">
+    <g id="blockly-sl" transform="matrix(20.130527,0,0,20.130527,167.846306,97.389461)">
+        <path d="M-6.667,0L26.333,0L39.667,40L6.667,40L-6.667,0Z" style="fill:rgb(134,188,42);fill-rule:nonzero;"/>
+        <clipPath id="_clip1">
+            <path d="M-6.667,0L26.333,0L39.667,40L6.667,40L-6.667,0Z" clip-rule="nonzero"/>
+        </clipPath>
+        <g clip-path="url(#_clip1)">
+            <g transform="matrix(0.279965,0,0,0.279965,-176.134458,-134.689487)">
+                <path d="M657.097,609.008L666.999,556.504L691.055,538.92L692.508,496.055L719.036,496.055L710.065,544.055L754.97,609.008L724.006,609.008L694.477,559.457L685.933,566.301L683.782,609.008L657.097,609.008ZM664.587,602.791L677.871,602.791L679.864,563.197L696.163,550.141L727.538,602.791L743.114,602.791L703.479,545.459L711.55,502.272L698.518,502.272L697.165,542.16L672.654,559.768L664.587,602.791Z"/>
+            </g>
+            <g transform="matrix(0.279965,0,0,0.279965,-176.134458,-134.689487)">
+                <path d="M678.845,541.059L673.586,544.378L648.44,502.272L633.001,502.272L665.324,549.139L660.112,552.531L621.162,496.055L651.968,496.055L678.845,541.059Z"/>
+            </g>
+        </g>
+        <path d="M-6.667,0L26.333,0L39.667,40L6.667,40L-6.667,0Z" style="fill:none;fill-rule:nonzero;stroke:rgb(94,133,30);stroke-width:1px;"/>
+    </g>
+</svg>

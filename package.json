@@ -1,7 +1,7 @@
 {
-  "name": "GravitraxConnectVisualCode",
-  "version": "13.4.0",
-  "description": "A sample app using Blockly",
+  "name": "Graviblockx",
+  "version": "1.0.0",
+  "description": "a app aiming to make Python scripts for the GraviTrax Connect element",
   "main": "index.js",
   "private": true,
   "scripts": {
@@ -10,22 +10,25 @@
     "start": "webpack serve --open --mode development"
   },
   "keywords": [
-    "blockly"
+    "blockly",
+    "gravitrax"
   ],
-  "homepage": "https://github.com/RaspberryPiFoundation/blockly/tree/main/packages/plugins/sample-app#readme",
+  "homepage": "https://github.com/FyrfyX8/Graviblockx/blob/master#readme",
   "bugs": {
-    "url": "https://github.com/RaspberryPiFoundation/blockly/issues"
+    "url": "https://github.com/FyrfyX8/Graviblockx/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/RaspberryPiFoundation/blockly.git",
-    "directory": "packages/plugins/sample-app"
+    "url": "https://github.com/FyrfyX8/Graviblockx.git",
+    "directory": "src"
   },
-  "author": "",
+  "author": "FyrfyX8",
   "license": "Apache-2.0",
   "devDependencies": {
+    "@blockly/dev-tools": "^13.4.0",
+    "@types/wicg-file-system-access": "^2023.10.7",
     "css-loader": "^7.1.5",
-    "html-webpack-plugin": "^5.6.7",
+    "html-webpack-plugin": "^5.6.8",
     "source-map-loader": "^5.0.0",
     "style-loader": "^4.0.0",
     "webpack": "^5.111.1",
@@ -33,6 +36,7 @@
     "webpack-dev-server": "^6.0.0"
   },
   "dependencies": {
+    "@blockly/block-shareable-procedures": "^13.4.0",
     "@blockly/continuous-toolbox": "^13.4.0",
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.1",
@@ -41,6 +45,9 @@
     "@codemirror/language": "^6.13.1",
     "@codemirror/view": "^6.43.15",
     "blockly": "^13.4.0",
-    "codemirror": "^6.0.2"
+    "codemirror": "^6.0.2",
+    "copy-webpack-plugin": "^14.0.0",
+    "monaco-editor": "^0.58.0",
+    "process": "^0.11.10"
   }
 }
