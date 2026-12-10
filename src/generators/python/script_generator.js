@@ -66,7 +66,7 @@ export function generate_script(workspace) {
 
     // script slit in each function
     const code_header = `# this script has been build using Graviblockx
-# you can find Graviblockx under...
+# you can find Graviblockx under https://fyrfyx8.github.io/Graviblockx/
 `
     // import statements
     const code_imports = `import asyncio
