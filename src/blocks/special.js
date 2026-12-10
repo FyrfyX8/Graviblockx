@@ -13,7 +13,6 @@ const specialCustomImports = {
     type: 'special_custom_imports',
     style: "special_blocks",
     message0: 'import these:',
-    extensions: ["event_hat"],
     mutator: 'special_custom_imports_mutator',
     tooltip: '',
     helpUrl: '',
@@ -393,10 +392,10 @@ Extensions.registerMutator(
     ['special_custom_imports_import', 'special_custom_imports_from_import', 'special_custom_imports_as'],
 );
 
-const specialCustomCode = {
-    type: 'special_custom_code',
+const specialCustomCodeStatement = {
+    type: 'special_custom_code_statement',
     style: "special_blocks",
-    message0: 'run code %1',
+    message0: 'code %1',
     args0: [
         {
             type: 'field_code_editor',
@@ -410,15 +409,14 @@ const specialCustomCode = {
     helpUrl: '',
 };
 
-const specialCustomCodeVariable = {
-    type: 'special_custom_code_variable',
+const specialCustomCodeValue = {
+    type: 'special_custom_code_value',
     style: "special_blocks",
-    message0: 'code variable %1',
+    message0: 'code %1',
     args0: [
         {
             type: 'field_code_editor',
             name: 'CODE',
-            width: 150,
         },
     ],
     inputsInline : true,
@@ -427,18 +425,16 @@ const specialCustomCodeVariable = {
     helpUrl: '',
 };
 
-
 function specialInjectDropdownHelper() {
     const options = [];
     Object.entries(insertCode).forEach(([key, value]) => options.push([key, key.toUpperCase()]));
     return options;
 }
 
-
-
 const specialInject = {
     type: 'special_inject',
     style: "special_blocks",
+    extensions: ['init_hat_cap', 'update_hat_cap', 'special_inject_index_selector'],
     message0: 'inject %1',
     args0: [
         {
@@ -447,21 +443,48 @@ const specialInject = {
             options: specialInjectDropdownHelper(),
         },
     ],
-    extensions: ["event_hat"],
+    inputsInline : true,
     nextStatement: null,
     tooltip: '',
     helpUrl: '',
 };
 
+Blockly.Extensions.register('special_inject_index_selector', function () {
+    const addIndexField = function (dropdownValue) {
+        const block = this.getSourceBlock()
+        if (block.getInput('INDEX_SELECTOR')) {
+            block.removeInput('INDEX_SELECTOR')
+        }
+        const indexField = {
+            FIRST: null,
+            INDEX: new Blockly.FieldNumber(1),
+            LAST: null,
+        }
+        const field = indexField[dropdownValue];
+
+        block.appendDummyInput('INDEX_SELECTOR').appendField(field, 'INDEX');
+    }
+
+    const dropdownOptions = [
+        ['first', 'FIRST'],
+        ['index', 'INDEX'],
+        ['last', 'LAST'],
+    ]
+
+    this.appendDummyInput().appendField('order').appendField(
+        new Blockly.FieldDropdown(dropdownOptions, addIndexField),
+        'ORDER'
+    )
+});
+
 const specialLog = {
     type: 'special_log',
     style: "special_blocks",
-    message0: 'log %1 as %2',
+    message0: 'log this %1 as %2',
     args0: [
         {
             type: 'input_value',
             name: 'MESSAGE',
-            check: 'Text',
         },
         {
             type: 'field_dropdown',
@@ -482,7 +505,7 @@ const specialLog = {
             ],
         },
     ],
-    extensions: ["event_hat"],
+    previousStatement: null,
     nextStatement: null,
     tooltip: '',
     helpUrl: '',
@@ -496,8 +519,8 @@ export const specialBlocks = Blockly.common.createBlockDefinitionsFromJsonArray(
     specialCustomImportsImport,
     specialCustomImportsFromImport,
     specialCustomImportsAs,
-    specialCustomCode,
-    specialCustomCodeVariable,
+    specialCustomCodeStatement,
+    specialCustomCodeValue,
     specialInject,
     specialLog,
 ]);

@@ -27,7 +27,9 @@ const controlsMatch = {
 const controlsMatchMatch = {
     type: 'controls_match_match',
     style: 'logic_blocks',
+    extensions: ['non_duplicatable_extension'],
     message0: 'match',
+    enableContextMenu: false,
     nextStatement: null,
     tooltip: '',
     helpUrl: '',
@@ -36,9 +38,31 @@ const controlsMatchMatch = {
 const controlsMatchCase = {
     type: 'controls_match_case',
     style: 'logic_blocks',
-    message0: 'case',
+    message0: 'case %1 %2',
+    args0: [
+        {
+            type: 'input_dummy',
+        },
+        {
+            type: 'input_value',
+            name: 'IF',
+            check: 'ControlsMatchIf'
+        },
+    ],
+    enableContextMenu: false,
+    inputsInline: true,
     previousStatement: null,
     nextStatement: null,
+    tooltip: '',
+    helpUrl: '',
+}
+
+const controlsMatchIf = {
+    type: 'controls_match_if',
+    style: 'logic_blocks',
+    message0: 'if',
+    enableContextMenu: false,
+    output: 'ControlsMatchIf',
     tooltip: '',
     helpUrl: '',
 }
@@ -47,6 +71,7 @@ const controlsMatchDefault = {
     type: 'controls_match_default',
     style: 'logic_blocks',
     message0: 'default',
+    enableContextMenu: false,
     previousStatement: null,
     tooltip: '',
     helpUrl: '',
@@ -54,6 +79,7 @@ const controlsMatchDefault = {
 
 const CONTROLS_MATCH_MUTATOR_MIXIN = {
     caseCount_: 0,
+    ifPositions_: [],
     defaultCount_: 0,
 
     /**
@@ -69,6 +95,9 @@ const CONTROLS_MATCH_MUTATOR_MIXIN = {
         if (this.caseCount_) {
             state['caseCount'] = this.caseCount_;
         }
+        if (this.ifPositions_.length > 0) {
+            state['ifPositions'] = this.ifPositions_;
+        }
         if (this.defaultCount_) {
             state['hasDefault'] = true;
         }
@@ -83,6 +112,7 @@ const CONTROLS_MATCH_MUTATOR_MIXIN = {
      */
     loadExtraState: function (state) {
         this.caseCount_ = state['caseCount'] || 0;
+        this.ifPositions_ = state['ifPositions'] || [];
         this.defaultCount_ = state['hasDefault'] ? 1 : 0;
         this.updateShape_();
     },
@@ -100,6 +130,11 @@ const CONTROLS_MATCH_MUTATOR_MIXIN = {
             const caseBlock = workspace.newBlock('controls_match_case');
             caseBlock.initSvg();
             connection.connect(caseBlock.previousConnection);
+            if (this.ifPositions_.includes(i)) {
+                const ifCaseBlock = workspace.newBlock('controls_match_if');
+                ifCaseBlock.initSvg();
+                ifCaseBlock.outputConnection.connect(caseBlock.getInput('IF').connection);
+            }
             connection = caseBlock.nextConnection;
         }
         if (this.defaultCount_) {
@@ -119,11 +154,13 @@ const CONTROLS_MATCH_MUTATOR_MIXIN = {
             containerBlock.nextConnection.targetBlock();
         // Count number of inputs.
         this.caseCount_ = 0;
+        this.ifPositions_ = [];
         this.defaultCount_ = 0;
         // Connections arrays are passed to .reconnectChildBlocks_() which
         // takes 1-based arrays, so are initialised with a dummy value at
         // index 0 for convenience.
         const valueConnections= [null];
+        const checkConnections= [null];
         const statementConnections= [null];
         let defaultStatementConnection= null;
         while (clauseBlock) {
@@ -140,6 +177,15 @@ const CONTROLS_MATCH_MUTATOR_MIXIN = {
                     statementConnections.push(
                         clauseBlock.statementConnection_,
                     );
+                    const savedClauseBlock = clauseBlock;
+                    clauseBlock = clauseBlock.getInput('IF').connection.targetBlock()?? clauseBlock
+                    if (clauseBlock.type === 'controls_match_if') {
+                        this.ifPositions_.push(this.caseCount_)
+                        checkConnections.push(clauseBlock.checkConnection_);
+                    } else {
+                        checkConnections.push(null);
+                    }
+                    clauseBlock = savedClauseBlock;
                     break;
                 case 'controls_match_default':
                     this.defaultCount_++;
@@ -155,6 +201,7 @@ const CONTROLS_MATCH_MUTATOR_MIXIN = {
         // Reconnect any child blocks.
         this.reconnectChildBlocks_(
             valueConnections,
+            checkConnections,
             statementConnections,
             defaultStatementConnection,
         );
@@ -177,10 +224,18 @@ const CONTROLS_MATCH_MUTATOR_MIXIN = {
                 case 'controls_match_case': {
                     const inputCase = this.getInput('CASE' + i);
                     const inputDo = this.getInput('DO' + i);
-                    clauseBlock.sequenceConnection_ =
+                    clauseBlock.valueConnection_ =
                         inputCase && inputCase.connection.targetConnection;
                     clauseBlock.statementConnection_ =
                         inputDo && inputDo.connection.targetConnection;
+                    const ifBlock = clauseBlock
+                        .getInput('IF')
+                        ?.connection.targetBlock();
+                    if (ifBlock?.type === 'controls_match_if') {
+                        const inputIf = this.getInput('IF' + i);
+                        ifBlock.checkConnection_ =
+                            inputIf?.connection.targetConnection;
+                    }
                     i++;
                     break;
                 }
@@ -201,6 +256,7 @@ const CONTROLS_MATCH_MUTATOR_MIXIN = {
      */
     rebuildShape_: function () {
         const valueConnections= [null];
+        const checkConnections= [null];
         const statementConnections= [null];
         let defaultStatementConnection= null;
 
@@ -211,12 +267,19 @@ const CONTROLS_MATCH_MUTATOR_MIXIN = {
         for (let i = 1; this.getInput('CASE' + i); i++) {
             const inputCase = this.getInput('CASE' + i);
             const inputDo = this.getInput('DO' + i);
+            const inputIf = this.getInput('IF' + i);
             valueConnections.push(inputCase.connection.targetConnection);
             statementConnections.push(inputDo.connection.targetConnection);
+            if (inputIf) {
+                checkConnections.push(inputIf.connection.targetConnection)
+            } else {
+                checkConnections.push(null);
+            }
         }
         this.updateShape_();
         this.reconnectChildBlocks_(
             valueConnections,
+            checkConnections,
             statementConnections,
             defaultStatementConnection,
         );
@@ -237,11 +300,19 @@ const CONTROLS_MATCH_MUTATOR_MIXIN = {
         for (let i = 1; this.getInput('CASE' + i); i++) {
             this.removeInput('CASE' + i);
             this.removeInput('DO' + i);
+            if (this.getInput('IF' + i)) {
+                this.removeInput('IF' + i);
+            }
         }
         // Rebuild block.
         for (let i = 1; i <= this.caseCount_; i++) {
             this.appendValueInput('CASE' + i)
                 .appendField('case');
+            if (this.ifPositions_.includes(i)) {
+                this.appendValueInput('IF' + i)
+                    .setCheck('Boolean')
+                    .appendField('if');
+            }
             this.appendStatementInput('DO' + i);
         }
         if (this.defaultCount_) {
@@ -254,17 +325,21 @@ const CONTROLS_MATCH_MUTATOR_MIXIN = {
      *
      * @param valueConnections 1-based array of value connections for
      *     'case' input.  Value at index [0] ignored.
+     * @param checkConnections 1-based array of value connections for
+     *     'if' input.  Value at index [0] ignored.
      * @param statementConnections 1-based array of statement
      *     connections for 'do' input.  Value at index [0] ignored.
      * @param defaultStatementConnection Statement connection for 'default' input.
      */
     reconnectChildBlocks_: function (
         valueConnections,
+        checkConnections,
         statementConnections,
         defaultStatementConnection,
     ) {
         for (let i = 1; i <= this.caseCount_; i++) {
             valueConnections[i]?.reconnect(this, 'CASE' + i);
+            checkConnections[i]?.reconnect(this, 'IF' + i);
             statementConnections[i]?.reconnect(this, 'DO' + i);
         }
         defaultStatementConnection?.reconnect(this, 'DEFAULT');
@@ -280,7 +355,7 @@ Extensions.registerMutator(
     'controls_match_mutator',
     CONTROLS_MATCH_MUTATOR_MIXIN,
     controlsMatchDefaultHelper,
-    ['controls_match_case', 'controls_match_default'],
+    ['controls_match_case', 'controls_match_if', 'controls_match_default'],
 )
 
 const controlsWaitSec = {
@@ -341,6 +416,7 @@ export const controlsBlocks = Blockly.common.createBlockDefinitionsFromJsonArray
     controlsMatch,
     controlsMatchMatch,
     controlsMatchCase,
+    controlsMatchIf,
     controlsMatchDefault,
     controlsWaitSec,
     controlsWaitMin,

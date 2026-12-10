@@ -4,50 +4,48 @@ import { EditorView, keymap } from '@codemirror/view';
 import { python } from '@codemirror/lang-python';
 import { indentWithTab } from '@codemirror/commands';
 import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
-import {Grid} from "blockly";
 
-const EDITOR_WIDTH = 300;
 const PADDING = 16;
+const MIN_EDITOR_WIDTH = 30;
 const MIN_EDITOR_HEIGHT = 50;
 
 
 class FieldCodeEditor extends Blockly.Field {
-    constructor(value, validator, width = EDITOR_WIDTH) {
+
+    foreignObject_;
+    editor_;
+    container_;
+    borderColor;
+
+    constructor(value, validator) {
         super(value, validator);
 
         this.SERIALIZABLE = true;
 
-        this.editorWidth = width;
-        this.foreignObject = null;
-        this.editor = null;
-        this.container = null;
     }
 
     static fromJson(options) {
-        const value = Blockly.utils.parsing.replaceMessageReferences(
-            options['value'],
-        );
-        return new FieldCodeEditor(value, null, options['width']);
+        return new FieldCodeEditor(null, null);
     }
 
     initView() {
-        this.foreignObject = document.createElementNS(
+        this.foreignObject_ = document.createElementNS(
             'http://www.w3.org/2000/svg',
             'foreignObject'
         )
 
-        this.foreignObject.setAttribute('width', this.editorWidth);
-        this.foreignObject.setAttribute('height', MIN_EDITOR_HEIGHT);
-        this.foreignObject.setAttribute('y', 6);
-        this.foreignObject.setAttribute('x', -1);
+        this.foreignObject_.setAttribute('width', MIN_EDITOR_WIDTH);
+        this.foreignObject_.setAttribute('height', MIN_EDITOR_HEIGHT);
+        this.foreignObject_.setAttribute('y', 8);
+        this.foreignObject_.setAttribute('x', -2);
 
-        this.container = document.createElement('div');
-        this.container.className = 'blockly-code-editor';
+        this.container_ = document.createElement('div');
+        this.container_.className = 'blockly-code-editor';
 
-        this.foreignObject.appendChild(this.container);
-        this.fieldGroup_.appendChild(this.foreignObject);
+        this.foreignObject_.appendChild(this.container_);
+        this.fieldGroup_.appendChild(this.foreignObject_);
 
-        this.editor = new EditorView({
+        this.editor_ = new EditorView({
             doc: this.getValue(),
 
             extensions: [
@@ -58,66 +56,71 @@ class FieldCodeEditor extends Blockly.Field {
                 EditorView.updateListener.of(update => {
                     if (!update.docChanged) return;
 
-                    try {
-                        this.setValue(update.state.doc.toString());
-                    }
-                    catch (e) {}
-                    this.getEditorSize_();
+                    this.setValue(update.state.doc.toString());
+                    this.updateSize_();
                 }),
 
             ],
 
-            parent: this.container
+            parent: this.container_
         });
 
-        this.editor.dom.addEventListener('keydown', (event) => {
+        this.editor_.dom.addEventListener('keydown', (event) => {
             if (event.key === 'Tab') {
                 event.stopPropagation();
             }
         });
 
-        this.updateEditorColors_()
+        this.updateSize_();
     }
 
-    updateEditorColors_() {
-        const block = this.getSourceBlock();
-
-        this.container.style.borderColor = block.getColourTertiary();
+    applyColour() {
+        const sourceBlock = this.getSourceBlock();
+        this.borderColor = sourceBlock.getColourTertiary();
     }
 
     getEditorSize_() {
-        if (!this.editor) return MIN_EDITOR_HEIGHT;
+        if (!this.editor_) {
+            return {
+                width: MIN_EDITOR_WIDTH,
+                height: MIN_EDITOR_HEIGHT
+            };
+        }
 
-        const editorHeight = this.editor.dom.scrollHeight;
+        const editorWidth = Math.max(...[...this.editor_.contentDOM.children].map(line => line.scrollWidth));
+        const editorHeight = this.editor_.dom.scrollHeight;
 
-        return Math.max(
-            MIN_EDITOR_HEIGHT,
-            editorHeight + PADDING
-        );
+        return {
+            width: Math.max(
+                MIN_EDITOR_WIDTH,
+                editorWidth + PADDING
+            ),
+            height: Math.max(
+                MIN_EDITOR_HEIGHT,
+                editorHeight + PADDING
+            ),
+        };
     }
 
     updateSize_(margin = 0) {
-        // console.log('w:', width, 'h:', height);
-        const width = this.editorWidth
-        const height = this.getEditorSize_();
+        const size = this.getEditorSize_()
+        const width = size.width;
+        const height = size.height;
 
-        this.foreignObject.setAttribute('width', `${width}`);
-        this.foreignObject.setAttribute('height', `${height}`);
+        this.foreignObject_.setAttribute('width', `${width}`);
+        this.foreignObject_.setAttribute('height', `${height}`);
 
         this.size_.width = width;
         this.size_.height = height;
 
-        console.log('for', this.foreignObject.getAttribute('height'), 'this', this.size_.height);
+        console.log('for', this.foreignObject_.getAttribute('height'), 'this', this.size_.height);
 
         this.positionBorderRect_()
-        // console.log(this.size_);
-        // console.log(this.size_);
     }
 
     render_() {
-        const height = this.getEditorSize_();
-        this.updateEditorColors_();
-        this.updateSize_(this.editorWidth, height);
+        super.render_();
+        this.updateSize_();
     }
 }
 

@@ -400,11 +400,8 @@ const SEQUENCE_CHECK_MUTATOR_MIXIN = {
         statementConnections,
         elseStatementConnection,
     ) {
-        console.log("yeda")
         for (let i = 1; i <= this.elseifCount_; i++) {
-            console.log('run')
             sequenceConnections[i]?.reconnect(this, 'IF' + i);
-            console.log(sequenceConnections[i]?.reconnect(this, 'IF' + i))
             statementConnections[i]?.reconnect(this, 'DO' + i);
         }
         elseStatementConnection?.reconnect(this, 'ELSE');
@@ -419,10 +416,10 @@ Extensions.registerMutator(
 )
 
 
-const sequenceNext = {
-    type: 'sequence_next',
+const sequenceThis = {
+    type: 'sequence_this',
     style: 'sequence_blocks',
-    message0: 'next%1',
+    message0: 'this signal %1',
     args0: [
         {
             type: 'input_value',
@@ -440,7 +437,7 @@ const sequenceNext = {
 const sequenceNot = {
     type: 'sequence_not',
     style: 'sequence_blocks',
-    message0: 'not%1',
+    message0: 'not signal %1',
     args0: [
         {
             type: 'input_value',
@@ -458,11 +455,11 @@ const sequenceNot = {
 const sequenceIfTrue = {
     type: 'sequence_if_true',
     style: 'sequence_blocks',
-    message0: 'true%1',
+    message0: 'check if %1 true?',
     args0: [
         {
             type: 'input_value',
-            name: 'SIGNAL',
+            name: 'LAMBDA',
             check: 'Boolean',
         },
     ],
@@ -473,30 +470,108 @@ const sequenceIfTrue = {
     helpUrl: '',
 }
 
-const SequenceSignal = {
+const sequenceSignal = {
     type: 'sequence_signal',
     style: 'sequence_blocks',
-    message0: 'sequence signal %1',
-    args0: [
-        {
-            type: 'input_dummy',
-            name: 'DUMMY',
-        },
-    ],
+    message0: 'sequence signal',
     inputsInline : true,
     output: 'GTsignal',
     tooltip: '',
     helpUrl: '',
 }
 
+const sequenceStopAndWait = {
+    type: 'sequence_stop_and_wait',
+    style: 'sequence_blocks',
+    message0: 'stop and wait until %1 received',
+    args0:[
+        {
+            type: 'input_value',
+            name: 'SIGNAL',
+            check: 'GTsignal',
+        }
+    ],
+    previousStatement: null,
+    nextStatement: null,
+    tooltip: '',
+    helpUrl: '',
+}
+
+const sequenceWithLock = {
+    type: 'sequence_with_lock',
+    style: 'sequence_blocks',
+    message0: 'acquire lock\ndo %1 release then continue',
+    args0:[
+        {
+            type: 'input_statement',
+            name: 'CODE',
+        },
+    ],
+    previousStatement: null,
+    nextStatement: null,
+    tooltip: '',
+    helpUrl: '',
+}
+
+const sequenceAcquireLock = {
+    type: 'sequence_acquire_lock',
+    style: 'sequence_blocks',
+    message0: 'acquire lock with id %1',
+    args0:[
+        {
+            type: 'input_value',
+            name: 'ID',
+        },
+    ],
+    previousStatement: null,
+    nextStatement: null,
+    tooltip: '',
+    helpUrl: '',
+}
+
+const sequenceReleaseLock = {
+    type: 'sequence_release_lock',
+    style: 'sequence_blocks',
+    message0: 'release lock with id %1',
+    args0:[
+        {
+            type: 'input_value',
+            name: 'ID',
+        },
+    ],
+    previousStatement: null,
+    nextStatement: null,
+    tooltip: '',
+    helpUrl: '',
+}
+
+const sequenceIsLockLocked = {
+    type: 'sequence_is_lock_locked',
+    style: 'sequence_blocks',
+    message0: 'lock %1 locked?',
+    args0:[
+        {
+            type: 'input_value',
+            name: 'ID',
+        },
+    ],
+    output: 'Boolean',
+    tooltip: '',
+    helpUrl: '',
+}
 
 export const sequenceBlocks = Blockly.common.createBlockDefinitionsFromJsonArray([
     sequenceCheck,
     sequenceCheckIf,
     sequenceCheckElseif,
     sequenceCheckElse,
-    sequenceNext,
+    sequenceThis,
     sequenceNot,
     sequenceIfTrue,
-    SequenceSignal,
+    sequenceSignal,
+    sequenceStopAndWait,
+    sequenceWithLock,
+    sequenceAcquireLock,
+    sequenceReleaseLock,
+    sequenceIsLockLocked
 ]);

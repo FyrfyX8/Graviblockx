@@ -1,6 +1,5 @@
 import * as Blockly from 'blockly';
 import {ConnectionType} from "blockly";
-import {FlowHandleMeasurable} from "./measurables/flow_handle";
 import {FlowHandle} from "../../input/flow_handle";
 
 
@@ -35,13 +34,13 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
      */
     SHAPE_EXTRA_PADDING_FACTOR = {
         1:  {
-            4: 1.8, // Askew in hexagon.
+            4: 1, // Askew in hexagon.
         },
         2:  {
-            4: 2, // Askew in round.
+            4: 1.4, // Askew in round.
         },
         3:  {
-            4: 2.4, // Askew in square.
+            4: 1, // Askew in square.
         },
         4:  {
             0: 1, // Field in askew.
@@ -54,14 +53,27 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
 
     BLOCK_EXTRA_SPACER_TOP_ROW_HEIGHT = {
         'special_custom_imports_as' : 4,
+        'controls_match_if' : 4,
     }
 
     BLOCK_EXTRA_SPACER_BOTTOM_ROW_HEIGHT = {
         'special_custom_imports_as' : 4,
+        'controls_match_if' : 4,
+    }
+
+    BLOCK_MIN_WIDTH = {
+        'controls_match_match' : 70,
+        'controls_match_case' : 70,
+        'controls_match_if' : 42,
+        'sequence_check_if' : 60,
+        'sequence_check_else' : 60,
+        'special_custom_imports_import' : 120,
+        'special_custom_imports_as' : 40,
     }
 
     ALLOWED_CHECKS_EXTERNAL_INPUT_SHAPES = [
         'SpecialImportAs',
+        'ControlsMatchIf',
     ]
 
     constructor() {
@@ -71,24 +83,24 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
             1: {
                 // Outer shape: hexagon.
                 ...this.SHAPE_IN_SHAPE_PADDING[1],
-                4: 8 * this.GRID_UNIT, // Askew in hexagon.
+                4: 6 * this.GRID_UNIT, // Askew in hexagon.
             },
             2: {
                 // Outer shape: round.
                 ...this.SHAPE_IN_SHAPE_PADDING[2],
-                4: 5 * this.GRID_UNIT, // Askew in round
+                4: 4 * this.GRID_UNIT, // Askew in round
             },
             3: {
                 // Outer shape: square.
                 ...this.SHAPE_IN_SHAPE_PADDING[3],
-                4: 2 * this.GRID_UNIT, // Askew in square.
+                4: 1 * this.GRID_UNIT, // Askew in square.
             },
             4: {
                 // Outer shape: askew.
                 0: 3 * this.GRID_UNIT, // Field in askew.
                 1: 6 * this.GRID_UNIT, // Hexagon in askew.
                 2: 4 * this.GRID_UNIT, // Round in askew.
-                3: 6 * this.GRID_UNIT, // Square in askew.
+                3: 3 * this.GRID_UNIT, // Square in askew.
                 4: 3 * this.GRID_UNIT, // Askew in askew.
             },
         }
@@ -106,8 +118,6 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
     }
 
     makeAskew() {
-        const width = this.NOTCH_WIDTH
-        const height = this.NOTCH_HEIGHT
         const maxWidth = this.MAX_DYNAMIC_CONNECTION_SHAPE_WIDTH
 
         function makeMainPath(height, up, right) {
@@ -121,8 +131,6 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
                 Blockly.utils.svgPaths.lineTo(direction * width,0)
             );
         }
-
-        function calculateConnectionWidth(width) {}
 
         return {
             type: this.SHAPES.ASKEW,
@@ -313,11 +321,9 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
                     return this.ASKEW;
                 }
 
-                if (checks?.includes('Array')) {
-                    return this.SQUARED;
-                }
-
-                if (checks?.includes('SpecialImportAs')) {
+                if (checks?.some(value =>
+                    this.ALLOWED_CHECKS_EXTERNAL_INPUT_SHAPES.includes(value)
+                )) {
                     return this.POINTER;
                 }
 

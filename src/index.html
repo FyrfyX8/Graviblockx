@@ -1,36 +1,33 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Graviblockx</title>
+    <link rel="shortcut icon" href="images/graviblockx_icon.svg">
   </head>
   <body>
     <nav>
       <ul>
-        <li><a href="#">Settings</a>
+        <li><img src="images/graviblockx_logo_full.svg" alt="Graviblockx Logo" id="graviblockxLogo"></li>
+        <li><a>File▾</a>
           <ul class="dropdown">
-            <li><a href="#">Theme</a>
-              <ul class="sidemenu">
-                <li><a href="#">Default</a></li>
-              </ul>
-            </li>
+            <li><a id="new">New</a></li>
+            <li><a id="open">Open from Desktop</a></li>
+            <li><a id="save">Save to Desktop</a></li>
+            <li><a id="saveAs">Save as to Desktop</a></li>
+            <li><a id="exportPy">Export .py</a></li>
           </ul>
         </li>
-        <li><a href="#">File</a>
+        <li><a>Help▾</a>
           <ul class="dropdown">
-            <li><a href="#">New</a></li>
-            <li><a href="#">Open</a></li>
-            <li><a href="#">Save</a></li>
-            <li><a href="#">Save as</a></li>
-            <li><a href="#">Export</a></li>
+            <li><a href="https://github.com/FyrfyX8/Graviblockx/issues/new" TARGET="_blank">Report a Bug</a></li>
+            <li><a href="https://github.com/FyrfyX8/Graviblockx" TARGET="_blank">GitHub</a></li>
+            <li><a id="about">About</a></li>
           </ul>
         </li>
-        <li><a href="#">Help</a>
-          <ul class="dropdown">
-            <li><a href="https://github.com/FyrfyX8/Graviblockx/issues/new">Report a Bug</a></li>
-            <li><a href="https://github.com/FyrfyX8/Graviblockx">GitHub</a></li>
-            <li><a href="#">About</a></li>
-          </ul>
+        <li class="imprintButton">
+          <a id="imprint">Impressum /<br>
+            Legal Notice</a>
         </li>
       </ul>
     </nav>
@@ -42,6 +39,9 @@
           <div id="codeViewerDiv"></div>
         </div>
       </div>
+    </div>
+    <div id="popupOverlay" class="popup-overlay">
+      <div id="popupContainer" class="popup-container">
       </div>
     </div>
   </body>

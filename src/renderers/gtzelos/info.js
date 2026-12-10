@@ -39,6 +39,23 @@ export class RenderInfo extends Blockly.zelos.RenderInfo {
         }
     }
 
+    createRows_() {
+        super.createRows_();
+        for (let i = 0; i < this.rows.length; i++) {
+            const currentRow = this.rows[i];
+            const previousRow = this.rows[i - 1]??  null;
+            const nextRow = this.rows[i + 1]??  null;
+
+            if (previousRow?.hasStatement) {
+                if (nextRow?.hasStatement || (nextRow === this.bottomRow && this.block_.nextConnection)) {
+                    if (!(currentRow.hasStatement || currentRow.hasInlineInput)) {
+                        currentRow.minHeight = 50;
+                    }
+                }
+            }
+        }
+    }
+
     addInput_(input, activeRow) {
         if (input instanceof FlowHandle) {
             this.customDraw = true;
@@ -90,6 +107,17 @@ export class RenderInfo extends Blockly.zelos.RenderInfo {
         return super.getInRowSpacing_(prev, next);
     }
 
+    getDesiredRowWidth_(row) {
+        const constants = this.constants_;
+        const width = super.getDesiredRowWidth_(row);
+
+        if (constants.BLOCK_MIN_WIDTH[this.block_.type]) {
+            return Math.max(width, constants.BLOCK_MIN_WIDTH[this.block_.type]);
+        }
+
+        return width;
+    }
+
     getNegativeSpacing_(elem) {
 
         if (!elem || !this.outputConnection || this.hasExternalOutput) {
@@ -103,8 +131,7 @@ export class RenderInfo extends Blockly.zelos.RenderInfo {
 
         // if type is field
         if (Types.isField(elem)) {
-            if (
-                outerShape === constants.SHAPES.ASKEW) {
+            if (outerShape === constants.SHAPES.ASKEW) {
 
                 const height = connectionHeight;
                 const factor = height < 60 ? 1 : 1.5;
@@ -144,11 +171,62 @@ export class RenderInfo extends Blockly.zelos.RenderInfo {
         }
         const superResult = super.getNegativeSpacing_(elem);
 
-        if (Types.isInlineInput(elem)) {
+        if (Types.isInlineInput(elem) && this.lastInputNegativeSpacing !== 0) {
             return (superResult < this.lastInputNegativeSpacing)? superResult : this.lastInputNegativeSpacing;
         }
         return superResult;
     }
+
+    adjustXPosition_() {
+        super.adjustXPosition_();
+        // adjustment for Askew output
+        const notchTotalWidth =
+            this.constants_.NOTCH_OFFSET_LEFT + this.constants_.NOTCH_WIDTH;
+        let minXPos = notchTotalWidth;
+        for (let i = 2; i < this.rows.length - 1; i += 2) {
+            const prevSpacer = this.rows[i - 1];
+            const row = this.rows[i];
+            const nextSpacer = this.rows[i + 1];
+
+            const hasPrevNotch =
+                i === 2
+                    ? !!this.topRow.hasPreviousConnection
+                    : !!prevSpacer.followsStatement;
+            const hasNextNotch =
+                i + 2 >= this.rows.length - 1
+                    ? !!this.bottomRow.hasNextConnection
+                    : !!nextSpacer.precedesStatement;
+
+            if (Types.isInputRow(row) && row.hasStatement) {
+                row.measure();
+                minXPos =
+                    row.width - (row.getLastInput()?.width ?? 0) + notchTotalWidth;
+            } else if (
+                hasPrevNotch &&
+                (i === 2 || hasNextNotch) &&
+                Types.isInputRow(row) &&
+                !row.hasStatement
+            ) {
+                let xCursor = row.xPos;
+                let prevInRowSpacer = null;
+                for (let j = 0; j < row.elements.length; j++) {
+                    const elem = row.elements[j];
+                    if (Types.isSpacer(elem)) {
+                        prevInRowSpacer = elem;
+                    }
+                    if (Types.isInput(elem)) {
+                        const extraWidth = (elem.connectedBlock?.pathObject.outputShapeType ===
+                            this.constants_.SHAPES.ASKEW || elem.shape.type === this.constants_.SHAPES.ASKEW) ? 10 : 0;
+                        if (xCursor <= minXPos && prevInRowSpacer) {
+                            prevInRowSpacer.width += extraWidth;
+                        }
+                    }
+                    xCursor += elem.width;
+                }
+            }
+        }
+    }
+
 
     getSpacerRowHeight_(prev, next) {
         if (next === this.bottomRow) {

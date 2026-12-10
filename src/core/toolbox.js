@@ -1,11 +1,3 @@
-/**
- * @license
- * Copyright 2023 Google LLC
- * SPDX-License-Identifier: Apache-2.0
- */
-
-import * as Blockly from 'blockly'
-
 export const toolboxCategories= {
   kind: 'categoryToolbox',
   contents: [
@@ -202,6 +194,10 @@ export const toolboxCategories= {
           kind: 'block',
           type: 'event_on_script_end'
         },
+        {
+          kind: 'block',
+          type: 'event_schedule_shutdown',
+        },
       ]
     },
     {
@@ -377,6 +373,13 @@ export const toolboxCategories= {
         {
           kind: 'block',
           type: 'sequence_check',
+          inputs: {
+            SIGNAL: {
+              shadow: {
+                type: 'signal_received_power_signal',
+              },
+            },
+          },
         },
         {
           kind: 'sep',
@@ -384,7 +387,7 @@ export const toolboxCategories= {
         },
         {
           kind: 'block',
-          type: 'sequence_next',
+          type: 'sequence_this',
         },
         {
           kind: 'block',
@@ -401,6 +404,60 @@ export const toolboxCategories= {
         {
           kind: 'block',
           type: 'sequence_signal',
+        },
+        {
+          kind: 'sep',
+          gap : 50
+        },
+        {
+          kind: 'block',
+          type: 'sequence_stop_and_wait',
+        },
+        {
+          kind: 'block',
+          type: 'sequence_with_lock',
+        },
+        {
+          kind: 'block',
+          type: 'sequence_acquire_lock',
+          inputs: {
+            ID: {
+              shadow: {
+                type: 'text',
+                fields: {
+                  TEXT: 'abc',
+                },
+              },
+            },
+          },
+        },
+        {
+          kind: 'block',
+          type: 'sequence_release_lock',
+          inputs: {
+            ID: {
+              shadow: {
+                type: 'text',
+                fields: {
+                  TEXT: 'abc',
+                },
+              },
+            },
+          },
+        },
+        {
+          kind: 'block',
+          type: 'sequence_is_lock_locked',
+          inputs: {
+            ID: {
+              shadow: {
+                type: 'text',
+                fields: {
+                  TEXT: 'abc',
+                },
+              },
+            },
+          },
         },
       ]
     },
@@ -951,14 +1008,14 @@ export const toolboxCategories= {
         },
         {
           kind: 'block',
-          type: 'special_custom_code',
+          type: 'special_custom_code_statement',
           fields: {
-            CODE: `print('hello world')`,
+            CODE: `print("hello world")`,
           },
         },
         {
           kind: 'block',
-          type: 'special_custom_code_variable',
+          type: 'special_custom_code_value',
           fields: {
             CODE: '[1, 2, 4]',
           },
@@ -967,7 +1024,7 @@ export const toolboxCategories= {
           kind: 'block',
           type: 'special_log',
         },
-      ]
+      ],
     },
     {
       kind: 'category',
@@ -982,4 +1039,9 @@ export const toolboxCategories= {
       custom: 'PROCEDURE',
     },
   ],
+};
+
+export const toolboxEmpty= {
+  kind: 'categoryToolbox',
+  contents: [],
 };

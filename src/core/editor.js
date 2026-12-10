@@ -1,23 +1,21 @@
 import * as Blockly from 'blockly';
 import {registerContinuousToolbox} from "@blockly/continuous-toolbox";
-import {toolboxCategories} from './toolbox';
+import {toolboxCategories, toolboxEmpty} from './toolbox';
 import {gtvisual, gtvisualDarkMode} from "../themes/gtvisual";
 import {ejectInvalidSignalBlock, SequenceConnectionChecker} from "../blocks/sequence";
 import '../renderers/gtzelos/gtzelos'
 
 // Block imports
-import {blocks, overwriteBuildins} from '../blocks/blocks';
+import {
+    blocks,
+} from '../blocks/blocks';
 
 // code generation imports
-import {forBlock} from '../generators/python/python';
 import {generate_script} from "../generators/python/script_generator";
-import {pythonGenerator} from 'blockly/python';
 
 import {createPlayground} from '@blockly/dev-tools';
-import {Scrollbar} from "blockly";
 
 Blockly.common.defineBlocks(blocks);
-overwriteBuildins()
 
 registerContinuousToolbox()
 
@@ -29,16 +27,16 @@ Blockly.VerticalFlyout.prototype.getFlyoutScale = function() {
 
 Blockly.Scrollbar.scrollbarThickness = 15;
 
-let currentTheme = gtvisualDarkMode;
+let currentTheme = gtvisual;
 
 const blocklyOptions = {
     toolbox: toolboxCategories,
-        renderer: 'gtzelos',
-        plugins: {
+    renderer: 'gtzelos',
+    plugins: {
         connectionChecker: SequenceConnectionChecker,
-            flyoutsVerticalToolbox: 'ContinuousFlyout',
-            metricsManager: 'ContinuousMetrics',
-            toolbox: 'ContinuousToolbox',
+        flyoutsVerticalToolbox: 'ContinuousFlyout',
+        metricsManager: 'ContinuousMetrics',
+        toolbox: 'ContinuousToolbox',
     },
     zoom: {
         controls: true,
@@ -59,35 +57,40 @@ const blocklyOptions = {
 
 let workspace = null;
 
-export function createEditor(editorDiv, editorOptions = {}) {
+export async function createEditor(editorDiv, editorOptions = {}) {
     console.count('createEditor aufgerufen');
     if (workspace) {
         return workspace;
     }
 
-    function createWorkspace(innerBlocklyDiv) {
+    function createWorkspace(innerBlocklyDiv, options) {
+        const toolbox = options.toolbox;
+        options.toolbox = toolboxEmpty;
 
-        workspace = Blockly.inject(innerBlocklyDiv, blocklyOptions);
+        workspace = Blockly.inject(innerBlocklyDiv, options);
+        workspace.updateToolbox(toolbox);
 
         workspace.addChangeListener((event) => {
             ejectInvalidSignalBlock(workspace, event);
         });
 
+        console.log(workspace);
+
+        updateHats_()
         return workspace;
     }
 
     if (editorOptions.debug) {
-        createPlayground(editorDiv, createWorkspace, blocklyOptions);
+        await createPlayground(editorDiv, createWorkspace, blocklyOptions)
     } else {
-        createWorkspace(editorDiv);
+        createWorkspace(editorDiv, blocklyOptions);
     }
 
     return workspace;
 }
+
 export function getCode() {
-    if (!workspace) {
-        return '';
-    }
+    if (!(workspace instanceof Blockly.Workspace)) return;
 
     let code = '';
 
@@ -102,6 +105,45 @@ export function getCode() {
 }
 
 export function setTheme(theme) {
+    if (!(workspace instanceof Blockly.Workspace)) return;
     currentTheme = theme;
     workspace.setTheme(currentTheme);
+    document.body.dataset.theme = currentTheme.name;
+    updateHats_()
+}
+
+export function getProjectJSON() {
+    if (!(workspace instanceof Blockly.Workspace)) return;
+    return JSON.stringify(Blockly.serialization.workspaces.save(workspace));
+}
+
+export function loadProjectFromJSON(data) {
+    if (!(workspace instanceof Blockly.Workspace)) return;
+    Blockly.Events.disable();
+    Blockly.serialization.workspaces.load(JSON.parse(data), workspace, true);
+    Blockly.Events.enable();
+}
+
+export function clearWorkspace() {
+    if (!(workspace instanceof Blockly.Workspace)) return;
+    workspace.clear()
+    workspace.clearUndo()
+}
+
+function updateHats_() {
+    if (!(workspace instanceof Blockly.Workspace)) return;
+    workspace.getAllBlocks(false).forEach((block) => {
+        if (typeof block.updateHat === 'function') {
+            block.updateHat();
+        }
+    });
+
+    const flyout = workspace.getFlyout();
+    if (flyout) {
+        flyout.getWorkspace().getAllBlocks(false).forEach((block) => {
+            if (typeof block.updateHat === 'function') {
+                block.updateHat();
+            }
+        });
+    }
 }

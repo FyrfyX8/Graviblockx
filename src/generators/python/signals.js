@@ -1,7 +1,7 @@
 import {pythonGenerator, Order} from 'blockly/python';
-import {signalBlocks} from "../../blocks/signals";
+import * as common from './python';
 
-const DEFAULT_SIGNAL = '(gc.COLOR_RED, gc.STATUS_ALL, gc.STONE_BRIDGE)'
+
 
 /**
  * splits a signal strings components into three strings if possible.
@@ -59,7 +59,7 @@ function getSplitSignal(signal) {
 }
 
 pythonGenerator.forBlock['signal_send'] = function (block, generator) {
-    const signal = generator.valueToCode(block, 'SIGNAL', Order.FUNCTION_CALL) || DEFAULT_SIGNAL;
+    const signal = generator.valueToCode(block, 'SIGNAL', Order.FUNCTION_CALL) || common.DEFAULT_SIGNAL;
 
     const splitSignal = getSplitSignal(signal);
 
@@ -69,7 +69,7 @@ pythonGenerator.forBlock['signal_send'] = function (block, generator) {
 }
 
 pythonGenerator.forBlock['signal_send_full'] = function (block, generator) {
-    const signal = generator.valueToCode(block, 'SIGNAL', Order.FUNCTION_CALL) || DEFAULT_SIGNAL;
+    const signal = generator.valueToCode(block, 'SIGNAL', Order.FUNCTION_CALL) || common.DEFAULT_SIGNAL;
 
     const splitSignal = getSplitSignal(signal);
 
@@ -197,13 +197,13 @@ pythonGenerator.forBlock['signal_special_electric_cannon'] = function (block, ge
 pythonGenerator.forBlock['signal_special_dome_starter'] = function (block, generator) {
     const color = generator.valueToCode(block, 'COLOR', Order.COLLECTION);
 
-    const code = `(${color}, gc.STATUS_STARTER_PRESSED, gc.STONE_STARTER)`;
+    const code = `(${color}, gc.STATUS_STARTER_PRESS, gc.STONE_STARTER)`;
 
     return [code, Order.COLLECTION];
 }
 
 pythonGenerator.forBlock['signal_color_of_signal'] = function (block, generator) {
-    const signal = generator.valueToCode(block, 'SIGNAL', Order.ATOMIC) || DEFAULT_SIGNAL;
+    const signal = generator.valueToCode(block, 'SIGNAL', Order.ATOMIC) || common.DEFAULT_SIGNAL;
 
     const splitSignal = getSplitSignal(signal);
 
@@ -211,7 +211,7 @@ pythonGenerator.forBlock['signal_color_of_signal'] = function (block, generator)
 }
 
 pythonGenerator.forBlock['signal_status_of_signal'] = function (block, generator) {
-    const signal = generator.valueToCode(block, 'SIGNAL', Order.ATOMIC) || DEFAULT_SIGNAL;
+    const signal = generator.valueToCode(block, 'SIGNAL', Order.ATOMIC) || common.DEFAULT_SIGNAL;
 
     const splitSignal = getSplitSignal(signal);
 
@@ -219,7 +219,7 @@ pythonGenerator.forBlock['signal_status_of_signal'] = function (block, generator
 }
 
 pythonGenerator.forBlock['signal_stone_of_signal'] = function (block, generator) {
-    const signal = generator.valueToCode(block, 'SIGNAL', Order.ATOMIC) || DEFAULT_SIGNAL;
+    const signal = generator.valueToCode(block, 'SIGNAL', Order.ATOMIC) || common.DEFAULT_SIGNAL;
 
     const splitSignal = getSplitSignal(signal);
 

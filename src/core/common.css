@@ -1,0 +1,72 @@
+@import "../themes/gtvisual.css";
+
+.blockly-code-editor {
+    width: 100%;
+    height: auto;
+    box-sizing: border-box;
+
+    border-radius: 5px;
+
+    background: white;
+    overflow: hidden;
+}
+
+.blockly-code-editor .cm-editor {
+    width: fit-content;
+    height: fit-content;
+    background: transparent;
+    color: black;
+}
+
+.blockly-code-editor .cm-scroller {
+    overflow: hidden;
+}
+
+
+.blockly-code-editor .cm-content {
+    padding: 6px;
+    font-family: Noto Sans, sans-serif;
+    font-size: 100%;
+    font-weight: bolder;
+}
+
+.blocklyFlyoutLabelText {
+    scale: 150%;
+}
+
+.blocklyMutator {
+    width: 600px !important;
+    height: 400px !important;
+}
+
+.blocklyMutator .blocklyFlyout {
+    width: 200px;
+}
+
+.blocklyDialog {
+    background-color: var(--user-color);
+    border-radius: 8px;
+    border: 2px solid var(--user-color-border);
+    font-family: var(--ui-font-family), sans-serif;
+    font-weight: var(--ui-font-weight);
+}
+
+.blocklyDialogButtonRow {
+    column-gap: 0;
+    border-radius: 4px;
+    border: 2px solid var(--user-color-border);
+    width: fit-content;
+    height: fit-content;
+}
+
+.blocklyDialogButtonRow button {
+    background-color: var(--user-color);
+    border: none;
+    min-height: 10px;
+    font-family: var(--ui-font-family), sans-serif;
+    font-weight: var(--ui-font-weight);
+}
+
+.blocklyDialogButtonRow button:hover {
+    background-color: var(--user-color-hover);
+}

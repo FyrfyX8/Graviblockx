@@ -6,21 +6,16 @@ import {sequenceBlocks} from "./sequence";
 import {flowBlocks} from "./flow";
 import {specialBlocks} from "./special";
 import {controlsBlocks} from "./controls";
-import {textBlocks} from "./text";
 
-export {overwriteBuildins} from './builtin_overwrites';
+import './block_extensions'
+
 import * as ShareableProcedures from '@blockly/block-shareable-procedures';
-import {common} from "blockly";
-
-Blockly.Extensions.register('event_hat', function () {
-    this.hat = 'cap';
-});
 
 const logoGravi = {
     type: 'logo_gravi',
     style: "event_blocks",
     message0: 'Gravi',
-    extensions: ["event_hat"],
+    extensions: ['init_hat_cap', 'update_hat_cap'],
     nextStatement: null,
     tooltip: '',
     helpUrl: '',
@@ -65,7 +60,6 @@ export const blocks = {
     ...flowBlocks,
     ...controlsBlocks,
     ...specialBlocks,
-    ...textBlocks,
     ...ShareableProcedures.blocks,
     ...logoBlocks
 }

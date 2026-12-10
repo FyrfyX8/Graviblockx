@@ -45,14 +45,7 @@ const signalSendFull = {
 const signalActivateConnectMode = {
     type: 'signal_activate_connect_mode',
     style: "signal_blocks",
-    message0: 'activate Connect mode %1',
-    args0: [
-        {
-            type: 'input_dummy',
-            name: 'DUMMY',
-        },
-    ],
-    inputsInline : true,
+    message0: 'activate Connect mode',
     previousStatement: null,
     nextStatement: null,
     tooltip: '',
@@ -62,14 +55,7 @@ const signalActivateConnectMode = {
 const signalDeactivateConnectMode = {
     type: 'signal_deactivate_connect_mode',
     style: "signal_blocks",
-    message0: 'deactivate Connect mode %1',
-    args0: [
-        {
-            type: 'input_dummy',
-            name: 'DUMMY',
-        },
-    ],
-    inputsInline : true,
+    message0: 'deactivate Connect mode',
     previousStatement: null,
     nextStatement: null,
     tooltip: '',
@@ -79,7 +65,7 @@ const signalDeactivateConnectMode = {
 const signalFullSignal = {
     type: 'signal_full_signal',
     style: "signal_blocks",
-    message0: 'signal color:%1 receiver:%2 sender:%3',
+    message0: 'signal color %1 receiver %2 sender %3',
     args0: [
         {
             type: 'input_value',
@@ -107,7 +93,7 @@ const signalFullSignal = {
 const signalReceiverSignal = {
     type: 'signal_receiver_signal',
     style: "signal_blocks",
-    message0: 'receiving signal color:%1 sender:%2',
+    message0: 'receiving signal color %1 sender %2',
     args0: [
         {
             type: 'input_value',
@@ -130,7 +116,7 @@ const signalReceiverSignal = {
 const signalSenderSignal = {
     type: 'signal_sender_signal',
     style: "signal_blocks",
-    message0: 'sending signal color:%1 receiver:%2',
+    message0: 'sending signal color %1 receiver %2',
     args0: [
         {
             type: 'input_value',
@@ -152,7 +138,7 @@ const signalSenderSignal = {
 const signalNumberSignalColor = {
     type: 'signal_number_color',
     style: "signal_blocks",
-    message0: 'color:%1',
+    message0: 'color %1',
     args0: [
         {
             type: 'field_dropdown',
@@ -182,7 +168,7 @@ const signalNumberSignalColor = {
 const signalNumberSignalStatus = {
     type: 'signal_number_status',
     style: "signal_blocks",
-    message0: 'receiver:%1',
+    message0: 'receiver %1',
     args0: [
         {
             type: 'field_dropdown',
@@ -228,7 +214,7 @@ const signalNumberSignalStatus = {
 const signalNumberSignalStone = {
     type: 'signal_number_stone',
     style: "signal_blocks",
-    message0: 'sender: %1',
+    message0: 'sender %1',
     args0: [
         {
             type: 'field_dropdown',
@@ -421,7 +407,7 @@ const signalSpecialColorDetector = {
 const signalSpecialElectricCannon = {
     type: 'signal_special_electric_cannon',
     style: "signal_blocks",
-    message0: 'Electric Cannon %1 color:%2',
+    message0: 'Electric Cannon %1 color %2',
     args0: [
         {
             type: 'field_dropdown',
@@ -451,7 +437,7 @@ const signalSpecialElectricCannon = {
 const signalSpecialDomeStarter = {
     type: 'signal_special_dome_starter',
     style: "signal_blocks",
-    message0: 'Dome Starter pressed. color:%1',
+    message0: 'Dome Starter pressed. color %1',
     args0: [
         {
             type: 'input_value',

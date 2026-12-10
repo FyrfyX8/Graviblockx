@@ -1,26 +1,17 @@
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const CopyWebpackPlugin = require('copy-webpack-plugin')
 const webpack = require('webpack');
-
 // Base config that applies to either development or production mode.
 const config = {
   entry: {
     index: './src/index.js',
-    headless: './src/headless.js',
   },
   output: {
     // Compile the source files into a bundle.
-    filename: 'bundle.js',
+    filename: '[name].bundle.js',
     path: path.resolve(__dirname, 'dist'),
     clean: true,
-  },
-  resolve: {
-    alias: {
-      'blockly-types': path.resolve(
-          __dirname,
-          'node_modules/blockly/core/renderers/measurables/types.js'
-      )
-    }
   },
   // Enable webpack-dev-server to get hot refresh of the app.
   devServer: {
@@ -42,6 +33,9 @@ const config = {
         ),
         publicPath: '/node_modules/@blockly/dev-tools/node_modules/monaco-editor/',
       },
+      {
+        directory: path.join(__dirname, 'public'),
+      },
     ],
   },
   module: {
@@ -62,11 +56,20 @@ const config = {
     }),
     new webpack.ProvidePlugin({
       process: 'process/browser.js'
-    })
+    }),
+    new CopyWebpackPlugin({
+      patterns: [
+        {
+          from: path.resolve(__dirname, 'src/images'),
+          to: 'images',
+        },
+      ],
+    }),
   ],
 };
 
 module.exports = (env, argv) => {
+
   if (argv.mode === 'development') {
 
     // Set the output path to the `build` directory
