@@ -22,6 +22,11 @@ registerContinuousToolbox()
 Blockly.WorkspaceAudio.prototype.load = function() {};
 
 Blockly.VerticalFlyout.prototype.getFlyoutScale = function() {
+    const isMobile = (window.matchMedia('(max-width: 768px)').matches ||
+        window.matchMedia('(max-height: 768px)').matches);
+    if (isMobile) {
+        return 0.4;
+    }
     return 0.6;
 };
 
