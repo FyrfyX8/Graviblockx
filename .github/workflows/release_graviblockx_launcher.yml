@@ -6,10 +6,8 @@ permissions:
   contents: write
 
 jobs:
-  build:
-    name: Build (${{ matrix.os }})
-    runs-on: ${{ matrix.os }})
 
+  build:
     strategy:
       fail-fast: false
       matrix:
@@ -43,6 +41,9 @@ jobs:
             runner: macos-15
             uv_archive: uv-aarch64-apple-darwin.tar.gz
             executable: uv
+
+    name: Build (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }})
 
     steps:
       - name: Checkout repository
