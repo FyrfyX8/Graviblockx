@@ -7,7 +7,6 @@ permissions:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/latest'
     name: Build (${{ matrix.os }})
     runs-on: ${{ matrix.os }})
 
