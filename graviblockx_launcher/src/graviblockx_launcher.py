@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 from tkinter.filedialog import askopenfilename
 
+root = tk.Tk()
+root.withdraw()
 
 if getattr(sys, "frozen", False):
     RESOURCE_DIR = Path(sys._MEIPASS)
@@ -15,36 +17,50 @@ else:
 
 REQUIREMENTS_PATH = RESOURCE_DIR / "graviblockx_requirements.txt"
 
-if platform.system() == 'Windows':
+if platform.system() == "Windows":
     UV = RESOURCE_DIR / "tools" / "uv.exe"
     DATA_PATH = Path(os.environ["LOCALAPPDATA"]) / "Graviblockx Launcher"
     VENV_PATH = DATA_PATH / ".venv"
     PYTHON = VENV_PATH / "Scripts" / "python.exe"
-    PIP = VENV_PATH / "Scripts" / "pip.exe"
-elif platform.system() == 'Linux':
-    pass
-elif platform.system() == 'Darwin':
-    pass
 
+elif platform.system() == "Linux":
+    UV = RESOURCE_DIR / "tools" / "uv"
+    DATA_PATH = Path.home() / ".local" / "share" / "Graviblockx Launcher"
+    VENV_PATH = DATA_PATH / ".venv"
+    PYTHON = VENV_PATH / "bin" / "python"
+
+elif platform.system() == "Darwin":
+    UV = RESOURCE_DIR / "tools" / "uv"
+    DATA_PATH = Path.home() / "Library" / "Application Support" / "Graviblockx Launcher"
+    VENV_PATH = DATA_PATH / ".venv"
+    PYTHON = VENV_PATH / "bin" / "python"
+
+else:
+    raise RuntimeError(f"Unsupported operating system: {platform.system()}")
+
+DATA_PATH.mkdir(parents=True, exist_ok=True)
+
+if platform.system() != "Windows":
+    UV.chmod(UV.stat().st_mode | 0o111)
 
 def run_graviblockx_script():
     # create venv if it doesn't exist yet
     if not PYTHON.exists():
-        subprocess.call([
+        subprocess.run([
             str(UV),
             "venv",
             "--python",
             "3.12",
             DATA_PATH / ".venv"
-        ])
+        ], check=True)
     # install packed requirements
-    subprocess.call([
+    subprocess.run([
         str(UV),
         "pip",
         "install",
         "--python", str(PYTHON),
         "-r", str(REQUIREMENTS_PATH)
-    ])
+    ], check=True)
     # request user file, could be a Python script or requirements.txt
     user_file = Path(filedialog.askopenfilename(filetypes=[("Graviblockx Script", "*.py"),
                                                            ("requirements.txt", "*.txt")],
