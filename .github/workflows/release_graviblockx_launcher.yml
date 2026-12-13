@@ -92,7 +92,7 @@ jobs:
         working-directory: graviblockx_launcher/src
         shell: pwsh
         run: |
-          pyinstaller --clean --noconfirm --onefile --windowed `
+          pyinstaller --clean --noconfirm --onefile `
             --name GraviblockxLauncher `
             --add-binary "tools/uv.exe;tools" `
             --add-data "graviblockx_requirements.txt;." `
@@ -103,7 +103,7 @@ jobs:
         working-directory: graviblockx_launcher/src
         shell: bash
         run: |
-          pyinstaller --clean --noconfirm --onefile --windowed \
+          pyinstaller --clean --noconfirm --onefile \
             --name GraviblockxLauncher \
             --add-binary "tools/uv:tools" \
             --add-data "graviblockx_requirements.txt:." \
