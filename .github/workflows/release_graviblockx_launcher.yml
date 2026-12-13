@@ -82,7 +82,7 @@ jobs:
           pip install pyinstaller
 
       - name: Install pyinstaller (Linux/macOS)
-        if: runner.os == 'Windows'
+        if: runner.os != 'Windows'
         shell: bash
         run: |
           pip install pyinstaller
