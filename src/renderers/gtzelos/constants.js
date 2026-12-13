@@ -34,7 +34,7 @@ export class ConstantProvider extends Blockly.zelos.ConstantProvider {
      */
     SHAPE_EXTRA_PADDING_FACTOR = {
         1:  {
-            4: 1, // Askew in hexagon.
+            4: 2, // Askew in hexagon.
         },
         2:  {
             4: 1.4, // Askew in round.
