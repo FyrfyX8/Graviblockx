@@ -100,7 +100,7 @@ export class RenderInfo extends Blockly.zelos.RenderInfo {
 
             if (innerShape === constants.SHAPES.ASKEW) {
                 const connectedBlockHeight = connectedBlock?.height ?? 0;
-                const spacing = Math.max(Math.min(connectedBlockHeight / 5, 120), 10);
+                const spacing = Math.max(Math.min(connectedBlockHeight / 4, 120), 10);
                 return spacing;
             }
         }

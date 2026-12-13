@@ -178,7 +178,7 @@ pythonGenerator.forBlock['signal_special_color_detector'] = function (block, gen
 
     const code = MARBLE[block.getFieldValue('MARBLE')];
     
-    return [code, Order.COLLECTION];
+    return [code, Order.ATOMIC];
 }
 
 pythonGenerator.forBlock['signal_special_electric_cannon'] = function (block, generator) {
@@ -191,7 +191,7 @@ pythonGenerator.forBlock['signal_special_electric_cannon'] = function (block, ge
 
     const code = ACTION[block.getFieldValue('ACTION')];
 
-    return [code, Order.COLLECTION];
+    return [code, Order.ATOMIC];
 }
 
 pythonGenerator.forBlock['signal_special_dome_starter'] = function (block, generator) {
@@ -199,7 +199,7 @@ pythonGenerator.forBlock['signal_special_dome_starter'] = function (block, gener
 
     const code = `(${color}, gc.STATUS_STARTER_PRESS, gc.STONE_STARTER)`;
 
-    return [code, Order.COLLECTION];
+    return [code, Order.ATOMIC];
 }
 
 pythonGenerator.forBlock['signal_color_of_signal'] = function (block, generator) {
