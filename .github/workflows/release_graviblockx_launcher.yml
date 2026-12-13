@@ -43,7 +43,7 @@ jobs:
             executable: uv
 
     name: Build (${{ matrix.name }})
-    runs-on: ${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
 
     steps:
       - name: Checkout repository
