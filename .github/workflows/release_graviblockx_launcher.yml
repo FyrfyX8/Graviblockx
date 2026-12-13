@@ -75,6 +75,18 @@ jobs:
           cp "$HOME/.local/bin/uv" graviblockx_launcher/src/tools/uv
           chmod +x graviblockx_launcher/src/tools/uv
 
+      - name: Install pyinstaller (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          pip install pyinstaller
+
+      - name: Install pyinstaller (Linux/macOS)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          pip install pyinstaller
+
       - name: Build Launcher (Windows)
         if: runner.os == 'Windows'
         working-directory: graviblockx_launcher/src
