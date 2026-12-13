@@ -127,9 +127,8 @@ jobs:
         if: runner.os == 'macOS'
         shell: bash
         run: |
-          ditto -c -k --sequesterRsrc --keepParent \
-            graviblockx_launcher/src/dist/GraviblockxLauncher.app \
-            graviblockx_launcher/src/dist/GraviblockxLauncher-${{ matrix.name }}.zip
+          mv graviblockx_launcher/src/dist/GraviblockxLauncher \
+            graviblockx_launcher/src/dist/GraviblockxLauncher-${{ matrix.name }}
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
