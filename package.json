@@ -1,6 +1,6 @@
 {
   "name": "Graviblockx",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "a app aiming to make Python scripts for the GraviTrax Connect element",
   "main": "index.js",
   "private": true,
