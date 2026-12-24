@@ -178,7 +178,7 @@ pythonGenerator.forBlock['signal_special_color_detector'] = function (block, gen
 
     const code = MARBLE[block.getFieldValue('MARBLE')];
     
-    return [code, Order.COLLECTION];
+    return [code, Order.ATOMIC];
 }
 
 pythonGenerator.forBlock['signal_special_electric_cannon'] = function (block, generator) {
@@ -191,7 +191,7 @@ pythonGenerator.forBlock['signal_special_electric_cannon'] = function (block, ge
 
     const code = ACTION[block.getFieldValue('ACTION')];
 
-    return [code, Order.COLLECTION];
+    return [code, Order.ATOMIC];
 }
 
 pythonGenerator.forBlock['signal_special_dome_starter'] = function (block, generator) {
@@ -199,19 +199,19 @@ pythonGenerator.forBlock['signal_special_dome_starter'] = function (block, gener
 
     const code = `(${color}, gc.STATUS_STARTER_PRESS, gc.STONE_STARTER)`;
 
-    return [code, Order.COLLECTION];
+    return [code, Order.ATOMIC];
 }
 
 pythonGenerator.forBlock['signal_color_of_signal'] = function (block, generator) {
-    const signal = generator.valueToCode(block, 'SIGNAL', Order.ATOMIC) || common.DEFAULT_SIGNAL;
-
+    const signal = generator.valueToCode(block, 'SIGNAL', Order.NONE) || common.DEFAULT_SIGNAL;
+    console.log(signal)
     const splitSignal = getSplitSignal(signal);
 
     return [splitSignal[0], Order.ATOMIC];
 }
 
 pythonGenerator.forBlock['signal_status_of_signal'] = function (block, generator) {
-    const signal = generator.valueToCode(block, 'SIGNAL', Order.ATOMIC) || common.DEFAULT_SIGNAL;
+const signal = generator.valueToCode(block, 'SIGNAL', Order.NONE) || common.DEFAULT_SIGNAL;
 
     const splitSignal = getSplitSignal(signal);
 
@@ -219,7 +219,7 @@ pythonGenerator.forBlock['signal_status_of_signal'] = function (block, generator
 }
 
 pythonGenerator.forBlock['signal_stone_of_signal'] = function (block, generator) {
-    const signal = generator.valueToCode(block, 'SIGNAL', Order.ATOMIC) || common.DEFAULT_SIGNAL;
+    const signal = generator.valueToCode(block, 'SIGNAL', Order.NONE) || common.DEFAULT_SIGNAL;
 
     const splitSignal = getSplitSignal(signal);
 

@@ -101,7 +101,7 @@ ${globals.length ? indent + 'global ' + globals.join(', ') + '\n' : ''}${common.
     console.log(globals)
     // callback function for Power signals
     const code_async_notification_cb =  `async def notification_callback(bridge: gb.Bridge, **signal) -> None:
-${globals.length ? indent + 'global received_signal, ' + globals.join(', ') : 'global received_signal'}
+${globals.length ? indent + 'global received_signal, ' + globals.join(', ') : indent + 'global received_signal'}
     if not signal.get("Header") == gc.MSG_DEFAULT_HEADER:
         return
     received_signal = tuple[int, int, int]((
@@ -117,7 +117,7 @@ ${common.helperCalls.signalReceived.size > 0 ? '\n' + pythonGenerator.prefixLine
     globals = common.globalsInject.bridgeConnect
     // function call after connect connected to script
     const code_async_setup = `async def setup(bridge: gb.Bridge, **kwargs) -> None:
-${globals.length ? indent + 'global main_bridge, ' + globals.join(', ') : 'global main_bridge'}
+${globals.length ? indent + 'global main_bridge, ' + globals.join(', ') : indent + 'global main_bridge'}
     # this is used to replace the main_bridge if run by the GraviHub
     if bridge != main_bridge:
         main_bridge = bridge

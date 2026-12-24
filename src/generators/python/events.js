@@ -43,7 +43,7 @@ pythonGenerator.forBlock['event_on_script_start'] = function (block, generator) 
 
     const func_name = generator.nameDB_.getDistinctName('on_script_start','event_on_script_start');
 
-    common.insertCode.programStart.push(`asyncio.ensure_future(${func_name}(bridge))`);
+    common.insertCode.programStart.push(`asyncio.ensure_future(${func_name}())`);
 
     // Generate the connected statement stack.
     const body = block.getNextBlock() ? generator.prefixLines(generator.blockToCode(block.getNextBlock()),
@@ -53,7 +53,7 @@ pythonGenerator.forBlock['event_on_script_start'] = function (block, generator) 
 
     // Generate the function for this block.
     const code = `# runs once the script started.
-async def ${func_name}(bridge: gb.Bridge):
+async def ${func_name}():
 ${globals.length ? generator.INDENT + 'global ' + globals.join(', ') + '\n' : ''}${body}
 
 `;
