@@ -1,0 +1,164 @@
+name: build and release Gravioblockx Launcher
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows-x64
+            runner: windows-latest
+            uv_archive: uv-x86_64-pc-windows-msvc.zip
+            executable: uv.exe
+
+          - name: Windows-ARM64
+            runner: windows-11-arm
+            uv_archive: uv-aarch64-pc-windows-msvc.zip
+            executable: uv.exe
+
+          - name: Linux-x64
+            runner: ubuntu-22.04
+            uv_archive: uv-x86_64-unknown-linux-gnu.tar.gz
+            executable: uv
+
+          - name: Linux-ARM64
+            runner: ubuntu-22.04-arm
+            uv_archive: uv-aarch64-unknown-linux-gnu.tar.gz
+            executable: uv
+
+          - name: macOS-x64
+            runner: macos-15-intel
+            uv_archive: uv-x86_64-apple-darwin.tar.gz
+            executable: uv
+
+          - name: macOS-ARM64
+            runner: macos-15
+            uv_archive: uv-aarch64-apple-darwin.tar.gz
+            executable: uv
+
+    name: Build (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $url = "https://github.com/astral-sh/uv/releases/download/0.13.15/uv-installer.ps1"
+          $tools = "graviblockx_launcher/src/tools" 
+          irm $url | iex
+          
+          New-Item -ItemType Directory -Force $tools | Out-Null
+          Copy-Item "$env:USERPROFILE\.local\bin\uv.exe" "$tools/uv.exe"
+
+      - name: Install uv (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/astral-sh/uv/releases/download/0.13.15/uv-installer.sh | sh
+
+          mkdir -p graviblockx_launcher/src/tools
+          cp "$HOME/.local/bin/uv" graviblockx_launcher/src/tools/uv
+          chmod +x graviblockx_launcher/src/tools/uv
+
+      - name: Install pyinstaller (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          pip install pyinstaller
+
+      - name: Install pyinstaller (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          pip install pyinstaller
+
+      - name: Build Launcher (Windows)
+        if: runner.os == 'Windows'
+        working-directory: graviblockx_launcher/src
+        shell: pwsh
+        run: |
+          pyinstaller --clean --noconfirm --onefile `
+            --name GraviblockxLauncher `
+            --add-binary "tools/uv.exe;tools" `
+            --add-data "graviblockx_requirements.txt;." `
+            graviblockx_launcher.py
+
+      - name: Build Launcher (Linux/macOS)
+        if: runner.os != 'Windows'
+        working-directory: graviblockx_launcher/src
+        shell: bash
+        run: |
+          pyinstaller --clean --noconfirm --onefile \
+            --name GraviblockxLauncher \
+            --add-binary "tools/uv:tools" \
+            --add-data "graviblockx_requirements.txt:." \
+            graviblockx_launcher.py
+
+      - name: Prepare release files (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Move-Item graviblockx_launcher/src/dist/GraviblockxLauncher.exe `
+            graviblockx_launcher/src/dist/GraviblockxLauncher-${{ matrix.name }}.exe
+
+      - name: Prepare release files (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          mv graviblockx_launcher/src/dist/GraviblockxLauncher \
+            graviblockx_launcher/src/dist/GraviblockxLauncher-${{ matrix.name }}
+
+      - name: Prepare release files (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          mv graviblockx_launcher/src/dist/GraviblockxLauncher \
+            graviblockx_launcher/src/dist/GraviblockxLauncher-${{ matrix.name }}
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GraviblockxLauncher-${{ matrix.name }}
+          path: graviblockx_launcher/src/dist/GraviblockxLauncher-${{ matrix.name }}*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download all builds
+        uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: launcher-latest
+          target_commitish: latest
+          name: Graviblockx Launcher - Latest
+          body: |
+            Automatically generated builds from the latest branch.
+
+            Download the version matching your operating system and architecture.
+          prerelease: true
+          files: release-files/*
+          overwrite_files: true
